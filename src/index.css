@@ -28,7 +28,14 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-h1, h2 { font-family: var(--serif); font-weight: 800; letter-spacing: -0.01em; }
+/* All headings share the title lettering used for the name: caps, dark fill, neon red outline */
+h1, h2 {
+  font-family: 'Abril Fatface', var(--serif); font-weight: 400 !important; font-synthesis: none;
+  text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.08;
+  color: #14020a;
+  -webkit-text-stroke: 0.07em #d01f2b; paint-order: stroke fill;
+  text-shadow: 0 0 5px rgba(205,25,40,.9), 0 0 20px rgba(190,15,30,.6);
+}
 h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spacing: -0.01em; }
 ::selection { background: rgba(255, 42, 61, 0.55); }
 ::-webkit-scrollbar { width: 10px; }
@@ -146,3 +153,19 @@ html, body, a, button, .btn, summary, [role="button"], label { cursor: var(--cur
 input, textarea { cursor: text; }
 
 @keyframes sporeRise { from { transform: translateY(0); opacity: 0; } 10% { opacity: .7; } to { transform: translateY(-110vh); opacity: 0; } }
+
+/* organic vines */
+.vein { fill: none; stroke: #ff2a3d; stroke-width: 1; stroke-linecap: round; stroke-dasharray: 2 12; opacity: .7; animation: veinFlow 3.4s linear infinite; }
+@keyframes veinFlow { to { stroke-dashoffset: -26; } }
+.vine-sway { animation: vineSway 7s ease-in-out infinite; }
+@keyframes vineSway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.7deg); } }
+@keyframes vineGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.pod { transform-box: fill-box; transform-origin: center; animation: podPulse 3.6s ease-in-out infinite; filter: drop-shadow(0 0 2px #ff2a3d); }
+@keyframes podPulse { 0%, 100% { transform: scale(1); opacity: .7; } 50% { transform: scale(1.4); opacity: 1; } }
+
+/* walkie-talkie */
+@keyframes antSway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+@keyframes knobTurn { from { transform: rotate(-35deg); } to { transform: rotate(50deg); } }
+@keyframes spk { from { transform: scaleY(.45); } to { transform: scaleY(1); } }
+@keyframes spkSlot { from { opacity: .75; } to { opacity: 1; box-shadow: inset 0 1px 2px #000, 0 0 6px rgba(255,42,61,.45); } }
+@keyframes staticBurst { 0%, 90% { opacity: 0; } 92% { opacity: .55; } 94% { opacity: .08; } 96% { opacity: .4; } 100% { opacity: 0; } }

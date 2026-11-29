@@ -72,10 +72,6 @@ function createSynth() {
   };
 }
 
-const MUTED_KEY = "theme-muted";
-const readMuted = () => { try { return sessionStorage.getItem(MUTED_KEY) === "1"; } catch (e) { return false; } };
-const writeMuted = (v) => { try { sessionStorage.setItem(MUTED_KEY, v ? "1" : "0"); } catch (e) { /* storage unavailable */ } };
-
 export default function MusicToggle() {
   const [on, setOn] = useState(false);
   const engine = useRef(null);
@@ -111,34 +107,17 @@ export default function MusicToggle() {
     }
   }, []);
 
-  // Play by default; if autoplay is blocked, start on the first click / key / tap. User can stop it any time.
-  useEffect(() => {
-    if (readMuted()) return undefined;
-    let cancelled = false;
-    const events = ["pointerdown", "keydown", "touchend"];
-    const onGesture = async () => {
-      if (cancelled || readMuted()) return;
-      if (await start()) { setOn(true); events.forEach((e) => window.removeEventListener(e, onGesture)); }
-    };
-    start().then((ok) => {
-      if (cancelled) return;
-      if (ok) setOn(true);
-      else events.forEach((e) => window.addEventListener(e, onGesture));
-    });
-    return () => { cancelled = true; events.forEach((e) => window.removeEventListener(e, onGesture)); };
-  }, [start]);
-
   useEffect(() => () => engine.current?.stop(), []);
 
   const toggle = async () => {
-    if (on) { writeMuted(true); stop(); }
-    else { writeMuted(false); if (await start()) setOn(true); }
+    if (on) stop();
+    else if (await start()) setOn(true);
   };
 
   return (
     <motion.button
       onClick={toggle}
-      aria-label={on ? "Mute music" : "Play music"}
+      aria-label={on ? "Pause song" : "Play song"}
       aria-pressed={on}
       className="fixed bottom-6 left-6 z-50 btn"
       style={{ padding: "6px 14px" }}
@@ -148,7 +127,7 @@ export default function MusicToggle() {
       whileTap={{ scale: 0.94 }}
     >
       <span className={`eq ${on ? "on" : ""}`}><i /><i /><i /><i /></span>
-      {on ? "Sound on" : "Play theme"}
+      {on ? "Pause song" : "Play song"}
     </motion.button>
   );
 }

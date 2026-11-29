@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
 
-const hot = (hex, k = 2.4) => new THREE.Color(hex).multiplyScalar(k); // >1 so Bloom picks it up
+const hot = (hex, k = 1) => new THREE.Color(hex).multiplyScalar(k); // gentle: close to 1 so bloom stays subtle
 
 // Spiral galaxy of embers swirling around the gate.
 function Vortex({ count = 2200 }) {
@@ -19,7 +19,7 @@ function Vortex({ count = 2200 }) {
       p[i * 3 + 1] = (Math.random() - 0.5) * Math.max(0.3, 2.6 - r * 0.25);
       p[i * 3 + 2] = Math.sin(ang) * r;
       const k = Math.random();
-      col.set(k < 0.2 ? "#ffb347" : k < 0.6 ? "#ff2a3d" : "#ff6a4d").multiplyScalar(1.6);
+      col.set(k < 0.2 ? "#ffb347" : k < 0.6 ? "#ff2a3d" : "#ff6a4d").multiplyScalar(0.95);
       col.toArray(c, i * 3);
     }
     return { positions: p, colors: c };
@@ -39,8 +39,8 @@ function Vortex({ count = 2200 }) {
 // Three counter-rotating rings and a wireframe core: the Upside Down gate.
 function Gate() {
   const group = useRef();
-  const colors = useMemo(() => [hot("#ff2a3d"), hot("#ffb347", 2), hot("#ff2a3d")], []);
-  const core = useMemo(() => hot("#ff3a4a", 3), []);
+  const colors = useMemo(() => [hot("#c4202f", 0.85), hot("#c98a3a", 0.8), hot("#c4202f", 0.85)], []);
+  const core = useMemo(() => hot("#c4202f", 1.2), []);
   useFrame((s, dt) => {
     group.current.children.forEach((m, i) => {
       if (i < 3) {
@@ -115,7 +115,7 @@ export default function Scene3D() {
     <Canvas camera={{ position: [0, 0, 7.5], fov: 50 }} dpr={[1, 1.5]} gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }} style={{ pointerEvents: "none" }}>
       <Rig pointer={pointer} />
       <EffectComposer multisampling={0}>
-        <Bloom intensity={1.1} luminanceThreshold={0.25} luminanceSmoothing={0.4} mipmapBlur />
+        <Bloom intensity={0.4} luminanceThreshold={0.5} luminanceSmoothing={0.5} mipmapBlur />
       </EffectComposer>
     </Canvas>
   );

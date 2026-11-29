@@ -23,7 +23,7 @@ const W_SHAPES = [
 ];
 
 const LINES = ["SWETHA", "SASEENDRAN"];
-const GAP = 15, CAP = 112, LINE_GAP = 40, PAD = 14, SW = 7, INK = "#14010a";
+const GAP = 15, CAP = 112, LINE_GAP = 40, PAD = 14, SW = 4.6, RED = "#f2321f", FILL = "#4a050c";
 const ease = [0.22, 1, 0.36, 1];
 
 function Letter({ ch, stroke, delay }) {
@@ -35,14 +35,14 @@ function Letter({ ch, stroke, delay }) {
           <rect x="-20" y="270" width="220" height="160" fill="white" />
           <g fill="black">{W_SHAPES.map((d) => <path key={d} d={d} />)}</g>
         </mask>
-        <g fill={INK}>{W_SHAPES.map((d) => <path key={d} d={d} />)}</g>
+        <g fill={FILL}>{W_SHAPES.map((d) => <path key={d} d={d} />)}</g>
         <g mask="url(#nt-w-mask)" fill="none" stroke={stroke} strokeWidth={SW * 2} strokeLinejoin="round">
           {W_SHAPES.map((d) => <motion.path key={d} d={d} {...draw} />)}
         </g>
       </g>
     );
   }
-  return <motion.path d={GLYPHS[ch].d} fill={INK} fillRule="evenodd" stroke={stroke} strokeWidth={SW} strokeLinejoin="round" {...draw} />;
+  return <motion.path d={GLYPHS[ch].d} fill={FILL} fillRule="evenodd" stroke={stroke} strokeWidth={SW} strokeLinejoin="round" {...draw} />;
 }
 
 export default function NameTitle({ className = "" }) {
@@ -91,38 +91,50 @@ export default function NameTitle({ className = "" }) {
         <svg
           viewBox={`0 0 ${layout.W + PAD * 2} ${layout.height}`}
           className="w-full block"
-          style={{ filter: "drop-shadow(0 0 4px rgba(255,60,75,1)) drop-shadow(0 0 16px rgba(255,42,61,.85)) drop-shadow(0 0 38px rgba(255,42,61,.55))", animation: "neonFlicker 7s infinite" }}
+          colorInterpolationFilters="sRGB"
           role="img"
           aria-label="Swetha Saseendran"
         >
           <defs>
-            <linearGradient id="nt-a" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#ff5a5a" /><stop offset=".4" stopColor="#ff2f3f" /><stop offset="1" stopColor="#c81924" />
-            </linearGradient>
-            <linearGradient id="nt-b" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0" stopColor="#ff4455" /><stop offset=".5" stopColor="#ff7a5a" /><stop offset="1" stopColor="#d81c2c" />
-            </linearGradient>
+            {/* Cloud-lit, flickering neon: a noise texture varies the opacity, the bright parts bloom and flicker. */}
+            <filter id="nt-strangify" x="-10%" y="-20%" width="120%" height="140%">
+              <feTurbulence type="fractalNoise" baseFrequency=".013" numOctaves="1" seed="46" />
+              <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.85 0.4" />
+              <feComposite operator="in" in="SourceGraphic" result="intermediate-1" />
+              <feComponentTransfer>
+                <feFuncA type="table" tableValues="0 0 0 0 1 1 1" />
+              </feComponentTransfer>
+              <feGaussianBlur stdDeviation="2.4" />
+              <feComponentTransfer>
+                <feFuncA type="linear" slope="1">
+                  <animate attributeName="slope" values="1.8;1.5;1.2;1;1;1.7;0.2;1.7;0.9;1;0.9;1;1;1;1.3;0.8;0.2;1;0.9;1;1;1;1" dur="5s" repeatCount="indefinite" />
+                </feFuncA>
+              </feComponentTransfer>
+              <feComposite operator="over" in2="intermediate-1" />
+            </filter>
           </defs>
 
+          <g filter="url(#nt-strangify)">
           {/* title-card boxes: top box grows from the centre, side boxes grow outward after it */}
-          <motion.rect x={PAD} y={PAD} width={layout.W} height={12} rx={2} fill="none" stroke="url(#nt-a)" strokeWidth={SW}
+          <motion.rect x={PAD} y={PAD} width={layout.W} height={12} rx={2} fill="none" stroke={RED} strokeWidth={3}
             style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }}
             initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, ease }} />
-          <motion.rect x={PAD} y={layout.y1 - CAP + 10} width={(layout.W - layout.w1) / 2 - 18} height={12} rx={2} fill="none" stroke="url(#nt-a)" strokeWidth={SW}
+          <motion.rect x={PAD} y={layout.y1 - CAP + 10} width={(layout.W - layout.w1) / 2 - 18} height={12} rx={2} fill="none" stroke={RED} strokeWidth={3}
             style={{ transformBox: "fill-box", transformOrigin: "100% 50%" }}
             initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.75, delay: 1.75, ease: "easeOut" }} />
-          <motion.rect x={PAD + (layout.W + layout.w1) / 2 + 18} y={layout.y1 - CAP + 10} width={(layout.W - layout.w1) / 2 - 18} height={12} rx={2} fill="none" stroke="url(#nt-a)" strokeWidth={SW}
+          <motion.rect x={PAD + (layout.W + layout.w1) / 2 + 18} y={layout.y1 - CAP + 10} width={(layout.W - layout.w1) / 2 - 18} height={12} rx={2} fill="none" stroke={RED} strokeWidth={3}
             style={{ transformBox: "fill-box", transformOrigin: "0% 50%" }}
             initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.75, delay: 1.75, ease: "easeOut" }} />
-          <motion.rect x={PAD} y={layout.y2 + 28} width={layout.W} height={12} rx={2} fill="none" stroke="url(#nt-a)" strokeWidth={SW}
+          <motion.rect x={PAD} y={layout.y2 + 28} width={layout.W} height={12} rx={2} fill="none" stroke={RED} strokeWidth={3}
             style={{ transformBox: "fill-box", transformOrigin: "50% 50%" }}
             initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, delay: 1.2, ease }} />
 
           {layout.lines.flat().map(({ c, x, y, i }) => (
             <g key={i} transform={`translate(${x - boxes[c].x} ${y - GLYPHS[c === "W" ? "R" : c].base})`}>
-              <Letter ch={c} stroke={i % 2 ? "url(#nt-b)" : "url(#nt-a)"} delay={0.5 + i * 0.09} />
+              <Letter ch={c} stroke={RED} delay={0.5 + i * 0.09} />
             </g>
           ))}
+          </g>
         </svg>
       )}
     </div>

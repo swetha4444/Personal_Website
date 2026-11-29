@@ -6,7 +6,8 @@ import * as THREE from "three";
 // Prefer a clip named idle/walk/stalk; otherwise the first one in the file.
 const pickClip = (names) => names.find((n) => /idle|walk|stalk/i.test(n)) || names[0];
 
-function Walker({ url }) {
+// One model standing at a page element (#anchorId): sized to its height, following the page as it scrolls.
+function Walker({ url, anchorId, xFrac = 0.5, rotY = 0, size = 1, light = 0 }) {
   const { scene, animations } = useGLTF(url);
   const group = useRef();
   const body = useRef();
@@ -44,23 +45,25 @@ function Walker({ url }) {
     b.position.set(...fit.current.pos);
 
     // 2) Stand in the reserved column left of the name (#hero-monster), following the page as it scrolls.
-    const el = document.getElementById("hero-monster");
+    const el = document.getElementById(anchorId);
     const r = el && el.getBoundingClientRect();
     if (!r || r.width < 10) { g.visible = false; return; }
     const c = gl.domElement.getBoundingClientRect();
     const unitsPerPx = viewport.height / c.height;
     g.visible = true;
-    g.scale.setScalar(r.height * unitsPerPx);
+    g.scale.setScalar(r.height * unitsPerPx * size);
     g.position.set(
-      ((r.left + r.width * 0.62 - c.left) / c.width - 0.5) * viewport.width,
+      ((r.left + r.width * xFrac - c.left) / c.width - 0.5) * viewport.width,
       -((r.bottom - c.top) / c.height - 0.5) * viewport.height,
       0
     );
-    g.rotation.y = 0.3; // turned toward the name
+    g.rotation.y = rotY;
   });
 
   return (
     <group ref={group} visible={false}>
+      {/* optional warm light that travels with the model, to lift dark scenes */}
+      {light > 0 && <pointLight position={[0, 0.7, 1.3]} intensity={light} color="#ffd7a6" distance={0} decay={2} />}
       <group ref={body}>
         <primitive object={scene} />
       </group>
@@ -68,13 +71,15 @@ function Walker({ url }) {
   );
 }
 
-export default function WalkerScene({ url }) {
+export default function WalkerScene({ models }) {
   return (
     <Canvas camera={{ position: [0, 0, 8], fov: 38 }} dpr={[1, 1.5]} gl={{ alpha: true, antialias: true }} style={{ pointerEvents: "none" }}>
       <ambientLight intensity={0.3} color="#ff7a7a" />
       <directionalLight position={[3, 5, 4]} intensity={1.3} color="#ffd9cc" />
       <pointLight position={[0, 1, 2.5]} intensity={7} color="#ff2a3d" />
-      <Suspense fallback={null}><Walker url={url} /></Suspense>
+      {models.map((m) => (
+        <Suspense key={m.url} fallback={null}><Walker {...m} /></Suspense>
+      ))}
     </Canvas>
   );
 }

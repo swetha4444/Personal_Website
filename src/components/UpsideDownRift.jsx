@@ -159,7 +159,7 @@ export default function UpsideDownRift() {
 
       <div className="absolute inset-x-0 top-[12%] text-center px-6 pointer-events-none">
         <AlphabetWall text="Chapter Six · The Rift" className="mb-3" />
-        <h2 className="text-4xl sm:text-6xl" style={{ fontFamily: "'Abril Fatface', var(--serif)", fontWeight: 400, textTransform: "uppercase", lineHeight: 1.05, color: "#fff1ea", textShadow: "0 2px 0 rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.6), 0 0 34px rgba(255,42,61,.85)" }}>Welcome to the<br />Upside Down</h2>
+        <h2 className="text-4xl sm:text-6xl" style={{ WebkitTextStroke: "0.06em #ffe3da", textShadow: "0 0 10px rgba(0,0,0,.7), 0 0 30px rgba(255,42,61,.9)" }}>Welcome to the<br />Upside Down</h2>
       </div>
     </section>
   );

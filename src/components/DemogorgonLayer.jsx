@@ -2,7 +2,17 @@ import React, { Suspense, lazy, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 const WalkerScene = lazy(() => import("./WalkerScene"));
-const URL_ = process.env.PUBLIC_URL + "/models/demogorgon.glb";
+const base = process.env.PUBLIC_URL + "/models/";
+
+// Real 3D characters standing at spots reserved on the home page. A model is used only if its file exists.
+//  - Demogorgon: left of the name in the hero, playing its animation.
+//  - Vecna: left of "Where AI meets engineering", so he comes into view as you scroll.
+//  - Castle Byers: beside "Let's open a gate", at the bottom of the page.
+const CANDIDATES = [
+  { url: base + "demogorgon.glb", anchorId: "hero-monster", xFrac: 0.62, rotY: 0.3 },
+  { url: base + "vecna.glb", anchorId: "vecna-spot", xFrac: 0.5, rotY: 0.4 },
+  { url: base + "castle_byers.glb", anchorId: "castle-spot", xFrac: 0.46, rotY: -0.5, size: 0.92, light: 16 },
+];
 
 class Boundary extends React.Component {
   state = { failed: false };
@@ -10,21 +20,25 @@ class Boundary extends React.Component {
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-// A real 3D Demogorgon standing in the corner of every page, playing its animation.
-// Renders only if public/models/demogorgon.glb exists (and motion isn't reduced).
 export default function DemogorgonLayer() {
-  const [ready, setReady] = useState(false);
+  const [models, setModels] = useState([]);
   const { pathname } = useLocation();
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    fetch(URL_, { method: "HEAD" })
-      .then((r) => setReady(r.ok && !(r.headers.get("content-type") || "").includes("text/html")))
-      .catch(() => setReady(false));
+    let alive = true;
+    Promise.all(
+      CANDIDATES.map((m) =>
+        fetch(m.url, { method: "HEAD" })
+          .then((r) => r.ok && !(r.headers.get("content-type") || "").includes("text/html"))
+          .catch(() => false)
+      )
+    ).then((ok) => alive && setModels(CANDIDATES.filter((_, i) => ok[i])));
+    return () => { alive = false; };
   }, []);
-  if (!ready || pathname !== "/") return null; // only the home hero has a spot reserved for it
+  if (!models.length || pathname !== "/") return null; // only the home page has spots reserved
   return (
     <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 6 }} aria-hidden="true">
-      <Boundary><Suspense fallback={null}><WalkerScene url={URL_} /></Suspense></Boundary>
+      <Boundary><Suspense fallback={null}><WalkerScene models={models} /></Suspense></Boundary>
     </div>
   );
 }

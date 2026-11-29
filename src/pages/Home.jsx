@@ -6,6 +6,7 @@ import { profile, skills, stats, experience, projects } from "../data/content";
 import { Reveal, SpotCard, Magnetic, Tilt, stagger, item } from "../components/motion";
 import HeroScene from "../components/HeroScene";
 import NameTitle from "../components/NameTitle";
+import CharacterCard from "../components/CharacterCard";
 import AlphabetWall from "../components/AlphabetWall";
 import UpsideDownRift from "../components/UpsideDownRift";
 
@@ -72,19 +73,11 @@ function Hero() {
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={{ delay: 0.4, duration: 1, ease }}
         >
-          <Tilt max={12} className="relative">
-          <motion.div className="absolute -inset-3 rounded-[2.2rem]" style={{ background: "var(--grad)", filter: "blur(28px)", opacity: 0.5 }} animate={{ rotate: [0, 6, 0, -6, 0] }} transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} />
-          <motion.img
-            src={profile.photo}
-            alt={profile.name}
-            className="relative w-64 h-72 sm:w-72 sm:h-80 lg:w-60 lg:h-72 xl:w-80 xl:h-96 object-cover rounded-[2rem]"
-            style={{ border: "1px solid var(--border)" }}
-            animate={{ y: [0, -10, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <div className="absolute inset-0 rounded-[2rem] pointer-events-none" style={{ background: "repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), linear-gradient(180deg, rgba(255,42,61,.12), transparent 40%)", mixBlendMode: "multiply" }} />
-          <span className="absolute top-4 left-5 text-2xl" style={{ fontFamily: "var(--mono)", color: "#ff4d5e", textShadow: "0 0 8px #ff2a3d" }}><span className="rec-dot">●</span> REC</span>
-          <span className="absolute bottom-4 right-5 text-xl" style={{ fontFamily: "var(--mono)", color: "#ffd27a", textShadow: "0 0 8px #ff9a3d" }}>PLAY ▶ SP</span>
+          <Tilt max={10} className="relative w-52 sm:w-60 lg:w-52 xl:w-64">
+            <motion.div className="absolute -inset-4 rounded-[2rem]" style={{ background: "var(--grad)", filter: "blur(30px)", opacity: 0.4 }} animate={{ rotate: [0, 6, 0, -6, 0] }} transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} />
+            <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}>
+              <CharacterCard photo={profile.photo} alt={profile.name} name={profile.name} />
+            </motion.div>
           </Tilt>
         </motion.div>
       </motion.div>
@@ -97,7 +90,7 @@ function SectionHead({ eyebrow, title, to }) {
     <Reveal className="flex items-end justify-between mb-10 gap-4">
       <div>
         <AlphabetWall text={eyebrow} className="mb-4" />
-        <h2 className="text-3xl sm:text-5xl font-bold">{title}</h2>
+        <h2 className="text-3xl sm:text-5xl">{title}</h2>
       </div>
       {to && <Link to={to} className="btn hidden sm:inline-flex">See all <FaArrowRight size={11} /></Link>}
     </Reveal>
@@ -133,16 +126,20 @@ function SkillsMarquee() {
 
 function About() {
   return (
-    <section className="max-w-6xl mx-auto px-5 sm:px-8 pb-28">
-      <SectionHead eyebrow="Chapter Two · About" title="Where AI meets engineering" to="/about" />
-      <div className="grid md:grid-cols-5 gap-6">
-        <Reveal className="md:col-span-3 glass p-8"><p className="text-lg leading-relaxed" style={{ color: "#d6d9e6" }}>{profile.about}</p></Reveal>
-        <Reveal delay={0.1} className="md:col-span-2 glass p-8">
-          <h3 className="font-semibold mb-4">Toolbox</h3>
-          <div className="flex flex-wrap gap-2">
-            {["Python", "LangGraph", "PyTorch", "FastAPI", "AWS", "Terraform", "React", "Java"].map((s) => <span key={s} className="chip">{s}</span>)}
-          </div>
-        </Reveal>
+    <section className="max-w-6xl mx-auto px-5 sm:px-8 pb-28 grid md:grid-cols-[minmax(170px,250px)_1fr] gap-6 md:gap-10 items-end">
+      {/* spot where the 3D Vecna model stands (rendered by DemogorgonLayer when public/models/vecna.glb exists) */}
+      <div id="vecna-spot" className="hidden md:block h-[min(480px,62vh)]" aria-hidden="true" />
+      <div>
+        <SectionHead eyebrow="Chapter Two · About" title="Where AI meets engineering" to="/about" />
+        <div className="grid md:grid-cols-5 gap-6">
+          <Reveal className="md:col-span-3 glass p-8"><p className="text-lg leading-relaxed" style={{ color: "#d6d9e6" }}>{profile.about}</p></Reveal>
+          <Reveal delay={0.1} className="md:col-span-2 glass p-8">
+            <h3 className="font-semibold mb-4">Toolbox</h3>
+            <div className="flex flex-wrap gap-2">
+              {["Python", "LangGraph", "PyTorch", "FastAPI", "AWS", "Terraform", "React", "Java"].map((s) => <span key={s} className="chip">{s}</span>)}
+            </div>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -193,16 +190,18 @@ function Featured() {
 
 function Contact() {
   return (
-    <section className="relative z-10 -mt-40 max-w-4xl mx-auto px-5 sm:px-8 pb-24">
-      <Reveal className="glass p-10 sm:p-16 text-center relative overflow-hidden">
+    <section className="relative z-10 -mt-40 max-w-6xl mx-auto px-5 sm:px-8 pb-24 grid md:grid-cols-[1fr_minmax(260px,420px)] gap-6 md:gap-10 items-end">
+      <Reveal className="glass p-10 sm:p-14 text-center relative overflow-hidden">
         <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 50% 0%, var(--a1), transparent 60%)" }} />
         <div className="relative">
           <AlphabetWall text="Final Chapter" className="mb-5" />
-          <h2 className="text-3xl sm:text-5xl font-bold">Let's open a gate <span className="neon">together</span></h2>
+          <h2 className="text-3xl sm:text-5xl">Let's open a gate together</h2>
           <p className="muted mt-4 max-w-md mx-auto">Open to roles, research collaborations and interesting problems.</p>
           <div className="mt-8"><Magnetic><a href={`mailto:${profile.email}`} className="btn btn-primary"><FaEnvelope size={13} /> Say hello</a></Magnetic></div>
         </div>
       </Reveal>
+      {/* spot where the 3D Castle Byers model stands (rendered by DemogorgonLayer when public/models/castle_byers.glb exists) */}
+      <div id="castle-spot" className="hidden md:block h-[min(400px,52vh)]" aria-hidden="true" />
     </section>
   );
 }
