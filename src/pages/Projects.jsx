@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaGithub, FaExternalLinkAlt, FaTimes } from "react-icons/fa";
 import { projects } from "../data/content";
@@ -88,7 +89,10 @@ export default function Projects() {
         </AnimatePresence>
       </motion.div>
 
-      <AnimatePresence>{selected && <Modal p={selected} onClose={() => setActive(null)} />}</AnimatePresence>
+      {createPortal(
+        <AnimatePresence>{selected && <Modal p={selected} onClose={() => setActive(null)} />}</AnimatePresence>,
+        document.body
+      )}
     </Page>
   );
 }
