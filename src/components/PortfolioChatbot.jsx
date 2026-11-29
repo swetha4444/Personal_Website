@@ -61,43 +61,41 @@ PROJECTS:
 - Technologies: Python, OpenCV, Mediapipe, Tkinter, Animation
 - GitHub: https://github.com/swetha4444/OpenCV-Project
 
+HIGHLIGHTS:
+- 10+ forward deployments serving 100k+ users.
+
 WORK EXPERIENCE:
 
-1. UMass Amherst - Research Assistant, Advanced Human and Health Analytics Lab (Sept 2025 – Present)
-- Collaborating with Harvard Medical School and Mass General Brigham on post-stroke motor/cognitive impairment research under Prof. Ivan Lee. Building scalable models on GPU to automatically annotate linear movement in egocentric video using V-LLaMA and RLHF.
-- Skills: V-LLaMA, RLHF, Computer Vision, GPU, Research
+1. Fidelity Investments - AI Engineer Intern (Jul 2026 – Dec 2026)
+- Built an LLM Agent Execution Harness (FastAPI, async workers, SSE streaming, AWS Bedrock; 102 passing tests), a LangGraph unit-testing agent (95.3% coverage, saves 8+ hours per cycle), a spec-driven Karate agent (30 E2E tests in 43m) and GraphQL data-lineage views (investigation from 2 hours to 3 minutes, 40x faster).
 
-2. UMass Amherst - Software Engineering Intern, Center for Data Science (Mar 2025 – Present)
-- Built and led a production LLM platform (LiteLLM-based) integrating multiple AI providers; deployed on AWS via Terraform (ECS/Fargate, Aurora Serverless), scaled to 2,000+ users.
-- Engineered Android solution for Bluetooth-based sensor data acquisition from Shimmer devices; cloud sync APIs via FastAPI on AWS Lambda. Medical trials in progress at Northwestern Feinberg School of Medicine.
-- Deployed R-based API for avian flu analytics on AWS EC2; React dashboard; ECS Fargate and EventBridge for automation. Optimized API by slashing CPU I/O wait time by 70% through in-memory caching.
-- Skills: LiteLLM, AWS, Terraform, FastAPI, Android, React, R
+2. UMass Amherst Center for Data Science - AI & Software Engineering Intern (Mar 2025 – Present)
+- KeyMaker LLM routing/quota/metering platform on AWS ECS Fargate/Aurora with Terraform; Android/Java Shimmer wearable app (99% sync); React/TypeScript admin portal; PyTorch 3D neuron pipeline (0.81 mAP@0.5, 87% F1); BirdFluMap React UI and R API (Redis cut I/O wait 70%).
 
-3. Citi, Chennai - Technology Analyst (Aug 2022 – Dec 2024)
-- Achieved 60% reduction in API response time via API connector with asynchronous data streams; designed proxy bridge service for whitelisted APIs.
-- Developed tool with DFS algorithm to compare multiple YML config files, integrated into DevOps pipeline improving deployment time by 22%.
-- Designed real-time mock APIs from OpenAPI spec files; created API to monitor services, achieving 90% code quality rating. Statistical APIs for financial markets with Tableau for algorithmic trading and risk modeling.
-- Skills: API Optimization, Java, DevOps, OpenAPI, Tableau, Data Analysis
+3. Bloomberg - AI Engineering Extern, Knowledge Graphs & Evaluation (Spring 2026)
+- Agent-assisted legal event extraction over 300+ court opinions (70% micro-F1, +10.8% over BERT); GraphRAG with BM25, RRF and graph reranking (+26% retrieval F1, 150+ lookups/day, sub-2s); LLM-as-judge/G-Eval and GEPA prompt optimization; published at EMNLP 2026.
 
-4. First Insight, Chennai - Data Science Intern (Jul 2021 – Dec 2021)
-- Developed aspect-based sentiment analysis using LDA and BERT Transformers, improving topic coherence by 20%. Deployed as REST API within ML pipeline.
-- Skills: Sentiment Analysis, NLP, BERT, LDA, Python, REST API
+4. AHHA Lab, UMass Amherst - AI / Multimodal Research Assistant (Sep 2025 – May 2026)
+- Fine-tuned 7B+ vision-language models with PyTorch, LoRA, SFT and GRPO on 100+ hours of clinical video with Harvard/Mass General Brigham; 92%+ accuracy, 30% faster inference with FlashAttention-2.
 
-5. SRIC, IIT Madras - Computer Vision Research Intern (May 2021 – Nov 2021)
-- Developed motion analysis system for athlete biomechanics using OpenCV, Mediapipe, and YOLO, deployed via Flask API, 82% accuracy on custom basketball dataset.
-- Led and mentored a team of 5+ RAs through technical sessions and guidance.
-- Skills: Computer Vision, OpenCV, MediaPipe, YOLO, Flask, Mentorship, Research
+5. Citi - Software Engineer II, Backend Platforms & Data Systems (Aug 2022 – Dec 2024)
+- Java/Spring REST/gRPC microservices and a Kafka-backed API proxy over 200+ APIs (60% lower latency); OpenAPI-driven mock/code generation; Angular observability dashboard over 50+ services; Scala/Spark/Databricks ETL (30% shorter reporting cycles).
+
+6. First Insight - AI / Data Science Intern (Jul 2021 – Dec 2021)
+- Pipelines over 1M+ multilingual reviews; BERT sentiment and LDA aspects (92% F1, 20% better topic coherence); semantic search and Azure MLOps.
+
+EDUCATION:
+- MS Computer Science, UMass Amherst (expected Dec 2026), GPA 3.95/4.0
+- BE Computer Science Engineering, SSN College of Engineering, Anna University (May 2022), GPA 3.98/4.0
+- Awards: Citi A-Star (2022), Citi Developer GOLD (2023) and SILVER (2024), ICG Hackathon Winner (2023); AWS Solutions Architect Associate (in progress); GSDC Certified Full Stack Data Scientist
 
 SKILLS:
 
-Languages: Python, Java, C, TypeScript, JavaScript
-Frontend: React, Next.js, Angular
-Backend: Node.js, Spring Boot, Flask, Django, FastAPI, PHP
-Mobile: Android
-AI/ML: TensorFlow, PyTorch, OpenCV, MediaPipe, Hugging Face, BERT, NLP
-Databases: SQL, MongoDB, ElasticSearch, Kafka, Redis
-Cloud & DevOps: AWS, Docker, Git, Jenkins, GitHub Actions, CI/CD, Terraform
-Tools: Tableau
+Languages: Python, TypeScript, JavaScript, Java, Go, Scala, SQL, Shell
+AI/Agents: LangGraph, LangChain, MCP, Anthropic SDK, OpenAI APIs, PyTorch, Hugging Face, LoRA, GRPO, GEPA
+Frontend/Backend: React, React Query, Next.js, Angular, FastAPI, Spring Boot, REST, GraphQL, gRPC, JWT
+Data/Cloud: PostgreSQL, Aurora, Redis, MongoDB, Neo4j, Elasticsearch, BM25, Spark, Airflow, AWS ECS, Lambda, S3, CloudWatch, Docker, Kubernetes, Terraform, Jenkins, GitHub Actions
+Security/Testing: MiniLM, spaCy, Prometheus, JUnit, Karate
 
 CONTACT:
 - Email: ssaseendran@umass.edu
