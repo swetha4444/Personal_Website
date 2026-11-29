@@ -1,11 +1,10 @@
 name: Deploy to GitHub Pages
 
 # Builds the site and publishes it to the gh-pages branch (the branch GitHub Pages serves).
-# The OpenRouter key is read from the repository secret OPENROUTER_API_KEY. If the secret is missing
-# the site still builds and the chatbot simply uses its built-in answers.
-#
-# Note: this is a static site, so a key used at build time ends up in the public JavaScript.
-# Use a low-limit key and the free models only.
+# The chatbot's AI answers go through a Cloudflare Worker relay (see worker/README.md), so no API key is
+# ever built into the site. Only the relay's public address is needed, stored as a repository *variable*
+# called CHAT_PROXY_URL (Settings > Secrets and variables > Actions > Variables). If it is not set, the
+# site still builds and the chatbot uses its built-in answers.
 
 on:
   push:
@@ -38,7 +37,7 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          REACT_APP_OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          REACT_APP_CHAT_PROXY_URL: ${{ vars.CHAT_PROXY_URL }}
 
       - name: Publish to the gh-pages branch
         run: >

@@ -195,6 +195,19 @@ function PortfolioChatbot() {
     const fetchChatbotResponse = async (userQuery) => {
         // Try free APIs first, then fallback to keyword-based
         
+        // 0. Secure relay (Cloudflare Worker): the API key stays on the server, never in this website's code
+        const proxyUrl = process.env.REACT_APP_CHAT_PROXY_URL;
+        if (proxyUrl) {
+            try {
+                const reply = await fetchProxyResponse(userQuery, proxyUrl);
+                if (reply) {
+                    return { response: reply, apiUsed: 'openrouter' };
+                }
+            } catch (error) {
+                console.log('Chat relay error:', error);
+            }
+        }
+
         // 1. Try Google Gemini (FREE tier available) - Priority
         const geminiKey = process.env.REACT_APP_GEMINI_API_KEY;
         if (geminiKey) {
@@ -356,6 +369,24 @@ function PortfolioChatbot() {
             console.error('OpenAI API error:', error);
         }
         return null;
+    };
+
+    // Calls the relay in /worker (see worker/README.md). It adds the key and talks to OpenRouter.
+    const fetchProxyResponse = async (userQuery, url) => {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                message: userQuery,
+                history: messages.slice(-6).map((m) => ({ role: m.role, content: m.content }))
+            })
+        });
+        if (!response.ok) {
+            console.log('Chat relay returned status', response.status);
+            return null;
+        }
+        const data = await response.json();
+        return data.reply || null;
     };
 
     // OpenRouter: one key for many models. Keys: https://openrouter.ai/keys
@@ -544,6 +575,10 @@ function PortfolioChatbot() {
                             {process.env.REACT_APP_GEMINI_API_KEY ? (
                                 <p className="text-xs text-green-300/80">
                                     ✅ Gemini API configured - AI responses enabled
+                                </p>
+                            ) : process.env.REACT_APP_CHAT_PROXY_URL ? (
+                                <p className="text-xs text-purple-300/80">
+                                    ✅ AI answers via secure relay
                                 </p>
                             ) : process.env.REACT_APP_OPENROUTER_API_KEY ? (
                                 <p className="text-xs text-purple-300/80">

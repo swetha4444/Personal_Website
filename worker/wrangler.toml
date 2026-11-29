@@ -1,0 +1,11 @@
+name = "swetha-chat-proxy"
+main = "chat-proxy.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# Websites allowed to call the relay (comma-separated, exact origins, no trailing slash).
+ALLOWED_ORIGINS = "https://swetha4444.github.io,http://localhost:3000"
+# Optional: override the models (comma-separated). Leave out to use the defaults in chat-proxy.js.
+# MODELS = "openrouter/free"
+
+# The key itself is NOT stored here. Add it as a secret:  npx wrangler secret put OPENROUTER_API_KEY
