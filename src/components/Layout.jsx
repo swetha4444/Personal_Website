@@ -3,7 +3,6 @@ import { motion, useScroll, useSpring } from "framer-motion";
 import { FaGithub, FaLinkedin, FaGraduationCap } from "react-icons/fa";
 import Aurora from "./Aurora";
 import Navbar from "./SiteNav";
-import Lights from "./Lights";
 import Vines from "./Vines";
 import DemogorgonLayer from "./DemogorgonLayer";
 import MusicToggle from "./MusicToggle";
@@ -16,7 +15,6 @@ export default function Layout({ children }) {
     <div className="relative min-h-screen">
       <Aurora />
       <motion.div className="progress-bar" style={{ scaleX }} />
-      <Lights />
       <Vines />
       <DemogorgonLayer />
       <Navbar />

@@ -1,4 +1,5 @@
 import React, { useRef } from "react";
+import AlphabetWall from "./AlphabetWall";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 const ease = [0.22, 1, 0.36, 1];
@@ -96,14 +97,14 @@ export function Magnetic({ children, strength = 0.25 }) {
 export function Page({ eyebrow, title, subtitle, children }) {
   return (
     <motion.main
-      className="max-w-6xl mx-auto px-5 sm:px-8 pt-44 pb-24"
+      className="max-w-6xl mx-auto px-5 sm:px-8 pt-36 pb-24"
       initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       exit={{ opacity: 0, y: -12, filter: "blur(6px)" }}
       transition={{ duration: 0.55, ease }}
     >
       <header className="mb-12 max-w-2xl">
-        <div className="eyebrow mb-3">{eyebrow}</div>
+        <AlphabetWall text={eyebrow} className="mb-6" />
         <h1 className="text-4xl sm:text-6xl font-bold leading-tight">{title}</h1>
         {subtitle && <p className="muted mt-4 text-lg">{subtitle}</p>}
       </header>

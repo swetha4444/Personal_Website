@@ -6,6 +6,8 @@ import { profile, skills, stats, experience, projects } from "../data/content";
 import { Reveal, SpotCard, Magnetic, Tilt, stagger, item } from "../components/motion";
 import HeroScene from "../components/HeroScene";
 import NameTitle from "../components/NameTitle";
+import AlphabetWall from "../components/AlphabetWall";
+import UpsideDownRift from "../components/UpsideDownRift";
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -38,14 +40,12 @@ function Hero() {
   const y = useTransform(scrollY, [0, 500], [0, 120]);
   const opacity = useTransform(scrollY, [0, 450], [1, 0]);
   return (
-    <section className="relative min-h-screen flex items-center justify-center px-5 sm:px-8 pt-36">
+    <section className="relative min-h-screen flex items-center justify-center px-5 sm:px-8 pt-28">
       <HeroScene />
       <motion.div style={{ y, opacity }} className="relative z-10 max-w-7xl w-full flex flex-col-reverse md:flex-row items-center gap-6 md:gap-8">
         <div id="hero-monster" className="hidden lg:block shrink-0 w-48 xl:w-64 h-[min(520px,70vh)]" aria-hidden="true" />
         <div className="flex-1 text-center md:text-left">
-          <motion.div className="eyebrow mb-5" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7, ease }}>
-            Chapter One: The Arrival
-          </motion.div>
+          <AlphabetWall text="Chapter One: The Arrival" size="clamp(0.95rem, 1.9vw, 1.25rem)" className="mb-6" />
           <h1 className="sr-only">{profile.name}</h1>
           <NameTitle className="w-full max-w-[560px] mx-auto md:mx-0" />
           <motion.p className="text-3xl sm:text-4xl mt-5" style={{ fontFamily: "var(--mono)", letterSpacing: ".06em" }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1, duration: 0.8 }}>
@@ -96,7 +96,7 @@ function SectionHead({ eyebrow, title, to }) {
   return (
     <Reveal className="flex items-end justify-between mb-10 gap-4">
       <div>
-        <div className="eyebrow mb-2">{eyebrow}</div>
+        <AlphabetWall text={eyebrow} className="mb-4" />
         <h2 className="text-3xl sm:text-5xl font-bold">{title}</h2>
       </div>
       {to && <Link to={to} className="btn hidden sm:inline-flex">See all <FaArrowRight size={11} /></Link>}
@@ -193,11 +193,11 @@ function Featured() {
 
 function Contact() {
   return (
-    <section className="max-w-4xl mx-auto px-5 sm:px-8 pb-24">
+    <section className="relative z-10 -mt-40 max-w-4xl mx-auto px-5 sm:px-8 pb-24">
       <Reveal className="glass p-10 sm:p-16 text-center relative overflow-hidden">
         <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 50% 0%, var(--a1), transparent 60%)" }} />
         <div className="relative">
-          <div className="eyebrow mb-3">Final Chapter</div>
+          <AlphabetWall text="Final Chapter" className="mb-5" />
           <h2 className="text-3xl sm:text-5xl font-bold">Let's open a gate <span className="neon">together</span></h2>
           <p className="muted mt-4 max-w-md mx-auto">Open to roles, research collaborations and interesting problems.</p>
           <div className="mt-8"><Magnetic><a href={`mailto:${profile.email}`} className="btn btn-primary"><FaEnvelope size={13} /> Say hello</a></Magnetic></div>
@@ -216,6 +216,7 @@ export default function Home() {
       <About />
       <Experience />
       <Featured />
+      <UpsideDownRift />
       <Contact />
     </motion.main>
   );

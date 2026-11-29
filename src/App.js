@@ -15,9 +15,9 @@ const isProduction = process.env.NODE_ENV === 'production';
 function AppContent() {
   const location = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
-  // D8 die cursor ("D8 Purple 1.cur" by Sharky Overlord, public domain, rw-designer.com)
+  // D8 die cursor ("D8 Red 1.cur" by Sharky Overlord, public domain, rw-designer.com)
   useEffect(() => {
-    document.documentElement.style.setProperty('--cursor', `url(${process.env.PUBLIC_URL}/cursors/d8-purple.cur) 0 0, auto`);
+    document.documentElement.style.setProperty('--cursor', `url(${process.env.PUBLIC_URL}/cursors/d8-red.cur) 0 0, auto`);
   }, []);
 
   return (
