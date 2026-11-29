@@ -8,6 +8,7 @@ import HeroScene from "../components/HeroScene";
 import NameTitle from "../components/NameTitle";
 import CharacterCard from "../components/CharacterCard";
 import AlphabetWall from "../components/AlphabetWall";
+import TimelineVine from "../components/TimelineVine";
 import UpsideDownRift from "../components/UpsideDownRift";
 
 const ease = [0.22, 1, 0.36, 1];
@@ -92,7 +93,7 @@ function SectionHead({ eyebrow, title, to }) {
         <AlphabetWall text={eyebrow} className="mb-4" />
         <h2 className="text-3xl sm:text-5xl">{title}</h2>
       </div>
-      {to && <Link to={to} className="btn hidden sm:inline-flex">See all <FaArrowRight size={11} /></Link>}
+      {to && <div className="hidden sm:block shrink-0"><Link to={to} className="btn">See all <FaArrowRight size={11} /></Link></div>}
     </Reveal>
   );
 }
@@ -150,16 +151,16 @@ function Experience() {
     <section className="max-w-4xl mx-auto px-5 sm:px-8 pb-28">
       <SectionHead eyebrow="Chapter Three · Experience" title="Where I've worked" to="/work" />
       <div className="relative pl-8">
-        <div className="absolute left-[7px] top-2 bottom-2 w-px" style={{ background: "linear-gradient(var(--a1), var(--a2), transparent)" }} />
+        <TimelineVine />
         {experience.slice(0, 4).map((e, i) => (
           <Reveal key={e.id} delay={i * 0.05} className="relative mb-6">
-            <span className="absolute -left-8 top-6 w-[15px] h-[15px] rounded-full" style={{ background: "var(--grad)", boxShadow: "0 0 0 5px rgba(255, 42, 61,0.18)" }} />
-            <SpotCard className="p-6">
-              <div className="flex flex-wrap justify-between gap-2">
-                <h3 className="text-xl font-semibold">{e.company}</h3>
-                <span className="muted text-sm">{e.period}</span>
+            <span className="spore" style={{ left: -32, top: 22 }} aria-hidden="true" />
+            <SpotCard className="p-6 dossier" tilt={2}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="dossier-title">{e.company}</h3>
+                <span className="dossier-date">[{e.period}]</span>
               </div>
-              <p className="muted mt-1">{e.role}</p>
+              <p className="dossier-role">ROLE: {e.role}</p>
             </SpotCard>
           </Reveal>
         ))}
@@ -198,6 +199,11 @@ function Contact() {
           <h2 className="text-3xl sm:text-5xl">Let's open a gate together</h2>
           <p className="muted mt-4 max-w-md mx-auto">Open to roles, research collaborations and interesting problems.</p>
           <div className="mt-8"><Magnetic><a href={`mailto:${profile.email}`} className="btn btn-primary"><FaEnvelope size={13} /> Say hello</a></Magnetic></div>
+          <p className="muted mt-5 text-sm" style={{ fontFamily: "var(--mono)", fontSize: 17, letterSpacing: ".04em" }}>
+            <a href={`mailto:${profile.email}`} className="hover:text-white transition-colors">{profile.email}</a>
+            <span className="mx-2" style={{ color: "var(--a1)" }}>·</span>
+            <a href={`mailto:${profile.emailPersonal}`} className="hover:text-white transition-colors">{profile.emailPersonal}</a>
+          </p>
         </div>
       </Reveal>
       {/* spot where the 3D Castle Byers model stands (rendered by DemogorgonLayer when public/models/castle_byers.glb exists) */}

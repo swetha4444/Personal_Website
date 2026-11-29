@@ -1,5 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { FaRobot, FaTimes, FaPaperPlane, FaSpinner } from 'react-icons/fa';
+import { FaTimes, FaPaperPlane, FaSpinner } from 'react-icons/fa';
+import WalkieIcon from './WalkieIcon';
+import WalkieLauncher from './WalkieLauncher';
+import { answer as localAnswer, GREETING } from '../chatbot/engine';
 
 // Knowledge base extracted from portfolio
 const portfolioKnowledge = `
@@ -98,7 +101,8 @@ Data/Cloud: PostgreSQL, Aurora, Redis, MongoDB, Neo4j, Elasticsearch, BM25, Spar
 Security/Testing: MiniLM, spaCy, Prometheus, JUnit, Karate
 
 CONTACT:
-- Email: ssaseendran@umass.edu
+- Email (university): ssaseendran@umass.edu
+- Email (personal): swethasaseendran44@gmail.com
 - GitHub: https://github.com/swetha4444
 - LinkedIn: https://www.linkedin.com/in/swetha-saseendran-794749194/
 - Portfolio: https://swetha4444.github.io/Personal_Website/
@@ -106,12 +110,22 @@ CONTACT:
 - Resume: Available for download on portfolio
 `;
 
+const SPLIT = /(https?:\/\/[^\s)]+|[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z]{2,})+)/;
+function Linkified({ text }) {
+    return text.split(SPLIT).map((part, i) => {
+        if (/^https?:\/\//.test(part)) return <a key={i} href={part} target="_blank" rel="noreferrer" className="underline text-red-300 hover:text-red-200 break-all">{part}</a>;
+        if (/^[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z]{2,})+$/.test(part)) return <a key={i} href={`mailto:${part}`} className="underline text-red-300 hover:text-red-200">{part}</a>;
+        return <React.Fragment key={i}>{part}</React.Fragment>;
+    });
+}
+
 function PortfolioChatbot() {
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState([
         {
             role: 'assistant',
-            content: "Hi! I'm Swetha's AI assistant. I can answer questions about her portfolio, projects, experience, and skills. What would you like to know?",
+            content: GREETING.text,
+            suggestions: GREETING.suggestions,
             timestamp: new Date()
         }
     ]);
@@ -135,12 +149,14 @@ function PortfolioChatbot() {
         }
     }, [isOpen]);
 
-    const handleSend = async () => {
-        if (!input.trim() || isLoading) return;
+    const handleSend = () => sendMessage(input);
+
+    const sendMessage = async (text) => {
+        if (!text.trim() || isLoading) return;
 
         const userMessage = {
             role: 'user',
-            content: input.trim(),
+            content: text.trim(),
             timestamp: new Date()
         };
 
@@ -151,12 +167,13 @@ function PortfolioChatbot() {
         try {
             setApiStatus('checking');
             // Use OpenAI API or a simple RAG approach
-            const { response, apiUsed } = await fetchChatbotResponse(userMessage.content);
+            const { response, apiUsed, suggestions } = await fetchChatbotResponse(userMessage.content);
             setApiStatus(apiUsed);
             
             const assistantMessage = {
                 role: 'assistant',
                 content: response,
+                suggestions: suggestions,
                 timestamp: new Date(),
                 apiUsed: apiUsed
             };
@@ -193,7 +210,20 @@ function PortfolioChatbot() {
             }
         }
         
-        // 2. Try OpenAI (if API key is set)
+        // 2. Try OpenRouter (one key, many models; free models available)
+        const openrouterKey = process.env.REACT_APP_OPENROUTER_API_KEY;
+        if (openrouterKey) {
+            try {
+                const orResponse = await fetchOpenRouterResponse(userQuery, openrouterKey);
+                if (orResponse) {
+                    return { response: orResponse, apiUsed: 'openrouter' };
+                }
+            } catch (error) {
+                console.log('OpenRouter error:', error);
+            }
+        }
+
+        // 3. Try OpenAI (if API key is set)
         const openaiKey = process.env.REACT_APP_OPENAI_API_KEY;
         if (openaiKey) {
             try {
@@ -208,9 +238,10 @@ function PortfolioChatbot() {
             }
         }
         
-        // 3. Fallback to keyword-based responses
-        console.log('📝 Using keyword-based responses (no API key configured)');
-        return { response: getSimpleResponse(userQuery), apiUsed: 'keyword' };
+        // 4. Fallback to the built-in answers (no key needed)
+        await new Promise((r) => setTimeout(r, 450)); // a short typing pause
+        const a = localAnswer(userQuery);
+        return { response: a.text, suggestions: a.suggestions, apiUsed: 'keyword' };
     };
 
 
@@ -327,35 +358,49 @@ function PortfolioChatbot() {
         return null;
     };
 
-    const getSimpleResponse = (query) => {
-        const lowerQuery = query.toLowerCase();
-        
-        // Simple keyword matching for common questions
-        if (lowerQuery.includes('who') || lowerQuery.includes('about')) {
-            return "Swetha Saseendran is a Software Developer & AI Enthusiast who thrives at the intersection of artificial intelligence and software engineering. She architects intelligent systems from the ground up, working on web and Android applications and deploying scalable solutions on AWS.";
+    // OpenRouter: one key for many models. Keys: https://openrouter.ai/keys
+    // Model(s) can be set with REACT_APP_OPENROUTER_MODEL (comma-separated, tried in order).
+    // Default: OpenRouter's free-models router, with two free models as backups (free model names change often).
+    const fetchOpenRouterResponse = async (userQuery, apiKey) => {
+        const models = (process.env.REACT_APP_OPENROUTER_MODEL || 'openrouter/free,google/gemma-4-31b-it:free,nvidia/nemotron-3.5-lightning:free')
+            .split(',').map((m) => m.trim()).filter(Boolean);
+
+        for (const model of models) {
+            try {
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'HTTP-Referer': window.location.origin,
+                        'X-Title': "Swetha Saseendran's Portfolio",
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model,
+                        messages: [
+                            {
+                                role: 'system',
+                                content: `You are the assistant on Swetha Saseendran's portfolio website. Answer questions about her using ONLY the information below. Be concise, friendly and accurate. If the answer is not in the information, say you don't have that detail and suggest emailing her.\n\n${portfolioKnowledge}`
+                            },
+                            ...messages.slice(-6).filter((m) => m.role === 'user' || m.role === 'assistant').map((m) => ({ role: m.role, content: m.content })),
+                            { role: 'user', content: userQuery }
+                        ],
+                        max_tokens: 400,
+                        temperature: 0.4
+                    })
+                });
+                if (!response.ok) {
+                    console.log(`OpenRouter model ${model} failed with status ${response.status}`);
+                    continue; // try the next model
+                }
+                const data = await response.json();
+                const text = data.choices?.[0]?.message?.content?.trim();
+                if (text) return text;
+            } catch (error) {
+                console.log(`OpenRouter model ${model} error:`, error);
+            }
         }
-        
-        if (lowerQuery.includes('project') || lowerQuery.includes('work on')) {
-            return "Swetha has worked on several projects including AirgapAgentLite (privacy-preserving LLM framework, Mistral-7B, RL), PyTrackX (open-source Python library for object tracking), Poker AI Agent, TeamX fantasy sports platform, Resume Analyser Software, House Price Prediction, Product Review Analysis, OpenCV posture tracking, Path Finding Visualizer, and Expense Tracker. Publications (e.g. Football Match Feed, Hate Speech DistilBERT) are in the Research section. You can find more details on her portfolio.";
-        }
-        
-        if (lowerQuery.includes('experience') || lowerQuery.includes('work') || lowerQuery.includes('job')) {
-            return "Swetha has worked at UMass Amherst (Research Assistant, Advanced Human and Health Analytics Lab, Sept 2025 - Present; Software Engineering Intern, Center for Data Science, Mar 2025 - Present), Citi Chennai (Technology Analyst, Aug 2022 - Dec 2024), First Insight Chennai (Data Science Intern), and SRIC IIT Madras (Computer Vision Research Intern). She has experience in full-stack development, AI/ML, computer vision, RL, and cloud deployment.";
-        }
-        
-        if (lowerQuery.includes('skill') || lowerQuery.includes('technology') || lowerQuery.includes('tech')) {
-            return "Swetha's skills include: Languages (Python, Java, C, TypeScript, JavaScript), Frontend (React, Next.js, Angular), Backend (Node.js, Spring Boot, Flask, FastAPI), AI/ML (TensorFlow, PyTorch, OpenCV, MediaPipe, BERT, Transformers, RAG, LangChain), Cloud & DevOps (AWS, Docker, Git, CI/CD, Terraform), and more. Check the Skills section on her portfolio for the complete list.";
-        }
-        
-        if (lowerQuery.includes('contact') || lowerQuery.includes('github') || lowerQuery.includes('linkedin') || lowerQuery.includes('scholar')) {
-            return "You can find Swetha on GitHub at https://github.com/swetha4444, LinkedIn at https://www.linkedin.com/in/swetha-saseendran-794749194/, Google Scholar at https://scholar.google.com/citations?user=CmC9cIoAAAAJ, and her portfolio at https://swetha4444.github.io/Personal_Website/. Her resume is available for download on the portfolio. Email: ssaseendran@umass.edu";
-        }
-        
-        if (lowerQuery.includes('pytrackx')) {
-            return "PyTrackX is Swetha's open-source Python library that tracks 80+ objects and body movements with a single function call. It's published on PyPI and available at https://pypi.org/project/PytrackX/. The GitHub repository is at https://github.com/swetha4444/PyTrackX";
-        }
-        
-        return "I can help you learn about Swetha's portfolio, projects, work experience, and skills. Try asking about her projects, experience, skills, or specific technologies she works with!";
+        return null;
     };
 
     const handleKeyPress = (e) => {
@@ -370,35 +415,47 @@ function PortfolioChatbot() {
             {/* Chat Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="fixed bottom-6 right-6 z-[100] w-16 h-16 rounded-full bg-gradient-to-br from-pink-500 via-rose-500 to-pink-600 border-2 border-pink-400/50 shadow-2xl shadow-pink-500/30 hover:shadow-pink-500/50 transition-all duration-300 hover:scale-110 flex items-center justify-center group"
-                aria-label="Open Chatbot"
+                className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[100] w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-red-600 via-red-700 to-red-900 border-2 border-red-300/70 shadow-2xl shadow-red-600/40 hover:shadow-red-500/60 transition-all duration-300 hover:scale-110 flex items-center justify-center group"
+                aria-label="Chatbot"
             >
                 {isOpen ? (
                     <FaTimes className="text-white text-xl" />
                 ) : (
-                    <FaRobot className="text-white text-2xl group-hover:scale-110 transition-transform" />
+                    <WalkieLauncher />
                 )}
                 {!isOpen && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-400 rounded-full animate-ping"></span>
+                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-400 rounded-full animate-ping"></span>
                 )}
+                {/* hover label */}
+                <span
+                    className="pointer-events-none absolute right-full top-1/2 mr-3 -translate-y-1/2 whitespace-nowrap rounded px-3 py-0.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                    style={{ fontFamily: "var(--mono)", fontSize: 20, letterSpacing: ".14em", textTransform: "uppercase", color: "#ffd9d2", background: "rgba(14,3,5,.92)", border: "1px solid rgba(255,70,80,.7)", textShadow: "0 0 8px rgba(255,42,61,.8)" }}
+                >
+                    {isOpen ? "Close" : "Chatbot"}
+                </span>
             </button>
 
             {/* Chat Window */}
             {isOpen && (
-                <div className="fixed bottom-24 right-6 z-[100] w-96 h-[600px] bg-gradient-to-br from-slate-900/95 via-pink-950/95 to-rose-950/95 backdrop-blur-xl border-2 border-pink-500/40 rounded-2xl shadow-2xl shadow-pink-500/20 flex flex-col overflow-hidden">
+                <div className="fixed bottom-24 sm:bottom-28 right-4 sm:right-6 z-[100] w-[calc(100vw-2rem)] sm:w-96 h-[min(600px,72vh)] bg-gradient-to-br from-slate-900/95 via-red-950/95 to-red-950/95 backdrop-blur-xl border-2 border-red-500/40 rounded-2xl shadow-2xl shadow-red-500/20 flex flex-col overflow-hidden">
                     {/* Header */}
-                    <div className="bg-gradient-to-r from-pink-600/80 to-rose-600/80 p-4 flex items-center justify-between border-b border-pink-400/30">
+                    <div className="bg-gradient-to-r from-red-600/80 to-red-600/80 p-4 flex items-center justify-between border-b border-red-400/30">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                                <FaRobot className="text-white text-xl" />
+                                <WalkieIcon className="text-white text-2xl" />
                             </div>
                             <div className="flex-1">
                                 <h3 className="text-white font-bold text-lg">Swetha's AI Assistant</h3>
                                 <div className="flex items-center gap-2">
-                                    <p className="text-pink-100 text-xs">Ask me anything!</p>
+                                    <p className="text-red-100 text-xs">Ask me anything!</p>
                                     {apiStatus === 'gemini' && (
                                         <span className="text-xs bg-green-500/30 text-green-200 px-2 py-0.5 rounded-full border border-green-400/50">
                                             🤖 Gemini AI
+                                        </span>
+                                    )}
+                                    {apiStatus === 'openrouter' && (
+                                        <span className="text-xs bg-purple-500/30 text-purple-200 px-2 py-0.5 rounded-full border border-purple-400/50">
+                                            🤖 OpenRouter
                                         </span>
                                     )}
                                     {apiStatus === 'openai' && (
@@ -408,7 +465,7 @@ function PortfolioChatbot() {
                                     )}
                                     {apiStatus === 'keyword' && (
                                         <span className="text-xs bg-yellow-500/30 text-yellow-200 px-2 py-0.5 rounded-full border border-yellow-400/50">
-                                            📝 Keyword
+                                            📖 Portfolio Q&A
                                         </span>
                                     )}
                                 </div>
@@ -417,27 +474,41 @@ function PortfolioChatbot() {
                     </div>
 
                     {/* Messages */}
-                    <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-pink-500/30 scrollbar-track-transparent">
+                    <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-red-500/30 scrollbar-track-transparent">
                         {messages.map((message, index) => (
                             <div
                                 key={index}
                                 className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                             >
                                 <div
-                                    className={`max-w-[80%] rounded-2xl px-4 py-2 ${
+                                    className={`max-w-[88%] rounded-2xl px-4 py-2 ${
                                         message.role === 'user'
-                                            ? 'bg-gradient-to-br from-pink-500 to-rose-500 text-white'
-                                            : 'bg-white/10 backdrop-blur-sm text-gray-200 border border-pink-500/30'
+                                            ? 'bg-gradient-to-br from-red-500 to-red-500 text-white'
+                                            : 'bg-white/10 backdrop-blur-sm text-gray-200 border border-red-500/30'
                                     }`}
                                 >
-                                    <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
+                                    <p className="text-sm leading-relaxed whitespace-pre-wrap"><Linkified text={message.content} /></p>
                                 </div>
                             </div>
                         ))}
+                        {!isLoading && messages[messages.length - 1]?.role === 'assistant' && messages[messages.length - 1].suggestions?.length > 0 && (
+                            <div className="flex flex-wrap gap-2">
+                                {messages[messages.length - 1].suggestions.map((sug) => (
+                                    <button
+                                        key={sug}
+                                        onClick={() => sendMessage(sug)}
+                                        className="text-xs px-3 py-1 rounded-full border border-red-400/50 text-red-100 bg-red-500/10 hover:bg-red-500/25 transition-colors"
+                                        style={{ fontFamily: 'var(--mono)', fontSize: 15, letterSpacing: '.04em' }}
+                                    >
+                                        {sug}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                         {isLoading && (
                             <div className="flex justify-start">
-                                <div className="bg-white/10 backdrop-blur-sm text-gray-200 border border-pink-500/30 rounded-2xl px-4 py-2">
-                                    <FaSpinner className="animate-spin text-pink-400" />
+                                <div className="bg-white/10 backdrop-blur-sm text-gray-200 border border-red-500/30 rounded-2xl px-4 py-2">
+                                    <FaSpinner className="animate-spin text-red-400" />
                                 </div>
                             </div>
                         )}
@@ -445,7 +516,7 @@ function PortfolioChatbot() {
                     </div>
 
                     {/* Input */}
-                    <div className="p-4 border-t border-pink-500/30 bg-slate-900/50">
+                    <div className="p-4 border-t border-red-500/30 bg-slate-900/50">
                         <div className="flex gap-2">
                             <input
                                 ref={inputRef}
@@ -454,13 +525,13 @@ function PortfolioChatbot() {
                                 onChange={(e) => setInput(e.target.value)}
                                 onKeyPress={handleKeyPress}
                                 placeholder="Ask about projects, experience, skills..."
-                                className="flex-1 bg-white/10 backdrop-blur-sm border border-pink-500/30 rounded-xl px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-rose-400/50 focus:ring-2 focus:ring-pink-500/30 transition-all"
+                                className="flex-1 bg-white/10 backdrop-blur-sm border border-red-500/30 rounded-xl px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-red-400/50 focus:ring-2 focus:ring-red-500/30 transition-all"
                                 disabled={isLoading}
                             />
                             <button
                                 onClick={handleSend}
                                 disabled={!input.trim() || isLoading}
-                                className="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 text-white flex items-center justify-center hover:from-pink-600 hover:to-rose-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-105"
+                                className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-red-500 text-white flex items-center justify-center hover:from-red-600 hover:to-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-105"
                             >
                                 {isLoading ? (
                                     <FaSpinner className="animate-spin" />
@@ -474,13 +545,17 @@ function PortfolioChatbot() {
                                 <p className="text-xs text-green-300/80">
                                     ✅ Gemini API configured - AI responses enabled
                                 </p>
+                            ) : process.env.REACT_APP_OPENROUTER_API_KEY ? (
+                                <p className="text-xs text-purple-300/80">
+                                    ✅ OpenRouter configured - AI responses enabled
+                                </p>
                             ) : process.env.REACT_APP_OPENAI_API_KEY ? (
                                 <p className="text-xs text-blue-300/80">
                                     ✅ OpenAI API configured - AI responses enabled
                                 </p>
                             ) : (
                                 <p className="text-xs text-yellow-300/70">
-                                    💡 Using keyword-based responses. Add REACT_APP_GEMINI_API_KEY for AI responses
+                                    Answers come straight from Swetha's portfolio. Try the suggestions above.
                                 </p>
                             )}
                             {process.env.REACT_APP_GEMINI_API_KEY && (

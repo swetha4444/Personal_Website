@@ -20,7 +20,7 @@ export default function Layout({ children }) {
       <Navbar />
       <MusicToggle />
       {children}
-      <footer className="max-w-6xl mx-auto px-5 sm:px-8 pb-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 muted text-sm" style={{ borderTop: "1px solid var(--border)" }}>
+      <footer className="max-w-6xl mx-auto px-5 sm:px-8 pb-28 sm:pb-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 muted text-sm" style={{ borderTop: "1px solid var(--border)" }}>
         <div className="text-center sm:text-left">
           <div>© {new Date().getFullYear()} {profile.name}</div>
           <div className="mt-1 text-xs" style={{ opacity: 0.75 }}>

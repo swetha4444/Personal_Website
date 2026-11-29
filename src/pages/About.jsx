@@ -23,6 +23,7 @@ export default function About() {
           <Reveal delay={0.15} className="flex flex-wrap gap-3">
             <a className="btn btn-primary" href={profile.resume} target="_blank" rel="noreferrer"><FaFileDownload size={13} /> Resume</a>
             <a className="btn" href={`mailto:${profile.email}`}><FaEnvelope size={13} /> Email</a>
+            <a className="btn" href={`mailto:${profile.emailPersonal}`}><FaEnvelope size={13} /> Personal email</a>
             <a className="btn" href={profile.github} target="_blank" rel="noreferrer"><FaGithub /> GitHub</a>
             <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer"><FaLinkedin /> LinkedIn</a>
             <a className="btn" href={profile.scholar} target="_blank" rel="noreferrer"><FaGraduationCap /> Scholar</a>

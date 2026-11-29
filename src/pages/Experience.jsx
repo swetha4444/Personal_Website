@@ -1,6 +1,8 @@
 import React from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
+import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
+import { useScroll, useSpring } from "framer-motion";
 import { experience } from "../data/content";
+import TimelineVine from "../components/TimelineVine";
 import { Page, Reveal, SpotCard } from "../components/motion";
 
 export default function Experience() {
@@ -10,25 +12,31 @@ export default function Experience() {
   return (
     <Page eyebrow="Chapter Three · Work" title="Experience" subtitle="From computer vision research to production LLM platforms and fintech APIs.">
       <div ref={ref} className="relative pl-8 sm:pl-12 max-w-4xl">
-        <div className="absolute left-[7px] sm:left-[11px] top-2 bottom-2 w-px" style={{ background: "var(--border)" }} />
-        <motion.div className="absolute left-[7px] sm:left-[11px] top-2 bottom-2 w-px origin-top" style={{ scaleY, background: "var(--grad)", boxShadow: "0 0 12px var(--a1)" }} />
+        <TimelineVine progress={scaleY} />
         {experience.map((e, i) => (
           <Reveal key={e.id} className="relative mb-8">
-            <span className="absolute -left-8 sm:-left-12 top-7 w-[15px] h-[15px] sm:w-[23px] sm:h-[23px] rounded-full" style={{ background: "var(--bg)", border: "3px solid var(--a2)", boxShadow: "0 0 0 6px rgba(255, 154, 61,0.12)" }} />
-            <SpotCard className="p-6 sm:p-8">
-              <div className="flex flex-wrap justify-between gap-2">
-                <div>
-                  <h2 className="text-2xl font-bold">{e.company}</h2>
-                  <p className="gradient-text font-semibold mt-1">{e.role}</p>
-                </div>
-                <span className="chip self-start">{e.period}</span>
+            <span className="spore left-[-31px] sm:left-[-47px]" style={{ top: 26 }} aria-hidden="true" />
+            <SpotCard className="p-6 sm:p-8 dossier" tilt={2}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="dossier-title" style={{ fontSize: "1.6rem" }}>{e.company}</h2>
+                <span className="dossier-date">[{e.period}]</span>
               </div>
-              <ul className="mt-5 space-y-3 muted leading-relaxed">
+              <p className="dossier-role">ROLE: {e.role}</p>
+              <ul className="mt-5 space-y-3 dossier-body">
                 {e.description.map((d, k) => (
-                  <li key={k} className="flex gap-3"><span style={{ color: "var(--a1)" }}>▹</span><span>{d}</span></li>
+                  <li key={k} className="flex gap-3"><span style={{ color: "var(--a1)" }}>&gt;</span><span>{d}</span></li>
                 ))}
               </ul>
               <div className="flex flex-wrap gap-2 mt-5">{e.skills.map((s) => <span key={s} className="chip">{s}</span>)}</div>
+              {e.links && (
+                <div className="flex flex-wrap gap-3 mt-5">
+                  {e.links.map((l) => (
+                    <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="btn" style={{ padding: "5px 14px", fontSize: 17 }}>
+                      {l.href.includes("github.com") ? <FaGithub size={13} /> : <FaExternalLinkAlt size={11} />} {l.label}
+                    </a>
+                  ))}
+                </div>
+              )}
             </SpotCard>
           </Reveal>
         ))}

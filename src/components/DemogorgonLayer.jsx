@@ -11,7 +11,7 @@ const base = process.env.PUBLIC_URL + "/models/";
 const CANDIDATES = [
   { url: base + "demogorgon.glb", anchorId: "hero-monster", xFrac: 0.62, rotY: 0.3 },
   { url: base + "vecna.glb", anchorId: "vecna-spot", xFrac: 0.5, rotY: 0.4 },
-  { url: base + "castle_byers.glb", anchorId: "castle-spot", xFrac: 0.46, rotY: -0.5, size: 0.92, light: 16 },
+  { url: base + "castle_byers.glb", anchorId: "castle-spot", xFrac: 0.46, rotY: -0.5, size: 0.92, light: 7, lightColor: "#ff2a3d", rim: 9 },
 ];
 
 class Boundary extends React.Component {

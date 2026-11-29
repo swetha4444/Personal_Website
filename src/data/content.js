@@ -161,6 +161,14 @@ export const experience = [
             'Shipped the BirdFluMap React UI and R analytics REST API; automated ingestion with AWS ECS/EventBridge, Docker and GitHub Actions CI/CD; Redis caching cut I/O wait 70%.',
         ],
         skills: ['FastAPI', 'Terraform', 'AWS ECS', 'Android', 'React', 'PyTorch', 'YOLOv8'],
+        links: [
+            { label: "KeyMaker overview", href: "https://docs.campusgenai.org/keymaker/overview/" },
+            { label: "KeyMaker usage docs", href: "https://docs.campusgenai.org/keymaker/getting-started/" },
+            { label: "Campus GenAI", href: "https://www.campusgenai.org/about" },
+            { label: "Shimmer app (GitHub)", href: "https://github.com/cosda-umass/shimmer-docking-android" },
+            { label: "BirdFluMap live UI", href: "https://www.birdflumap.org/" },
+            { label: "BirdFlow API (GitHub)", href: "https://github.com/UMassCDS/BirdFlowAPI" },
+        ],
     },
     {
         id: 'job3',
@@ -173,6 +181,9 @@ export const experience = [
             'Evaluated outputs with LLM-as-judge/G-Eval, human annotation checks and GEPA prompt optimization. Published at EMNLP 2026.',
         ],
         skills: ['GraphRAG', 'BM25', 'Knowledge Graphs', 'G-Eval', 'GEPA', 'Python'],
+        links: [
+            { label: "EMNLP 2026 paper", href: "https://arxiv.org/pdf/2609.30184" },
+        ],
     },
     {
         id: 'job4',
@@ -251,6 +262,7 @@ export const profile = {
   tagline: "I build LLM agents and the platforms beneath them, from model to cloud to a polished interface.",
   about: "I thrive at the intersection of artificial intelligence and software engineering, architecting intelligent systems from the ground up. My journey spans the full development lifecycle, from LLM agents and evaluation pipelines to web and Android apps deployed on AWS. I care about reusable components, rigorous testing and building things that are robust, efficient and a pleasure to use.",
   email: "ssaseendran@umass.edu",
+  emailPersonal: "swethasaseendran44@gmail.com",
   github: "https://github.com/swetha4444",
   linkedin: "https://www.linkedin.com/in/swetha-saseendran-794749194/",
   scholar: "https://scholar.google.com/citations?user=CmC9cIoAAAAJ",

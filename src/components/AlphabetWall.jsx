@@ -39,7 +39,7 @@ function Cell({ ch, i, lit, color }) {
   );
 }
 
-export default function AlphabetWall({ text, className = "", size = "clamp(1.15rem, 3.6vw, 1.9rem)" }) {
+export default function AlphabetWall({ text, className = "", size = "clamp(0.72rem, 3.3vw, 1.9rem)" }) {
   const ref = useRef(null);
   const lit = useInView(ref, { once: true, margin: "-40px" });
   const chars = text.toUpperCase().split("");

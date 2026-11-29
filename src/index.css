@@ -36,7 +36,7 @@ h1, h2 {
   -webkit-text-stroke: 0.07em #d01f2b; paint-order: stroke fill;
   text-shadow: 0 0 5px rgba(205,25,40,.9), 0 0 20px rgba(190,15,30,.6);
 }
-h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spacing: -0.01em; }
+h3, h4 { font-family: 'Special Elite', 'Courier Prime', monospace; font-weight: 400; letter-spacing: 0; }
 ::selection { background: rgba(255, 42, 61, 0.55); }
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: #0a0305; }
@@ -97,8 +97,8 @@ h3, h4 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spacing: -0.0
   border: 1px solid var(--border);
   backdrop-filter: blur(14px) saturate(130%);
   -webkit-backdrop-filter: blur(14px) saturate(130%);
-  border-radius: 14px;
-  box-shadow: inset 0 0 40px rgba(255, 42, 61, 0.04), 0 10px 40px -20px rgba(0,0,0,.8);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 4px rgba(0,0,0,.28), inset 0 0 0 5px rgba(255,70,80,.14), inset 0 0 40px rgba(255, 42, 61, 0.04), 0 10px 40px -20px rgba(0,0,0,.8);
 }
 .spot-card { position: relative; overflow: hidden; transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .3s, background .3s, box-shadow .3s; }
 .spot-card::before {
@@ -169,3 +169,24 @@ input, textarea { cursor: text; }
 @keyframes spk { from { transform: scaleY(.45); } to { transform: scaleY(1); } }
 @keyframes spkSlot { from { opacity: .75; } to { opacity: 1; box-shadow: inset 0 1px 2px #000, 0 0 6px rgba(255,42,61,.45); } }
 @keyframes staticBurst { 0%, 90% { opacity: 0; } 92% { opacity: .55; } 94% { opacity: .08; } 96% { opacity: .4; } 100% { opacity: 0; } }
+
+
+/* typewritten "classified file" cards for experience */
+.dossier { background: linear-gradient(180deg, rgba(44,22,15,.8), rgba(24,11,8,.86)); border-color: rgba(201,162,74,.38); border-radius: 2px;
+  box-shadow: inset 0 0 0 5px rgba(0,0,0,.3), inset 0 0 0 6px rgba(201,162,74,.2), 0 10px 40px -20px rgba(0,0,0,.8); }
+.dossier-title { font-family: 'Special Elite', 'Courier Prime', monospace; font-weight: 400; font-size: 1.35rem; color: #f3e6cb; letter-spacing: .01em; }
+.dossier-date { font-family: var(--mono); font-size: 20px; color: #ffb347; letter-spacing: .06em; }
+.dossier-role { font-family: 'Courier Prime', monospace; font-size: 15px; color: #cdb99a; margin-top: 6px; letter-spacing: .02em; }
+.dossier-body { font-family: 'Courier Prime', monospace; font-size: 14.5px; line-height: 1.65; color: #bfae92; }
+
+
+/* spore: a glowing seed with a couple of tiny particles orbiting it */
+.spore { position: absolute; width: 16px; height: 16px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff6ea 0%, #ffb9a8 26%, rgba(255,70,70,.92) 54%, rgba(255,42,61,0) 74%);
+  box-shadow: 0 0 10px 3px rgba(255,80,70,.55), 0 0 26px 8px rgba(255,42,61,.28);
+  animation: sporePulse 3.2s ease-in-out infinite; }
+.spore::before, .spore::after { content: ""; position: absolute; left: 50%; top: 50%; border-radius: 50%; background: #ffd9cf; box-shadow: 0 0 5px #ff7a6a; }
+.spore::before { width: 3px; height: 3px; transform-origin: -11px 1.5px; animation: sporeOrbit 4.2s linear infinite; }
+.spore::after { width: 2px; height: 2px; transform-origin: 15px 1px; animation: sporeOrbit 6.4s linear infinite reverse; }
+@keyframes sporePulse { 0%, 100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.22); opacity: 1; } }
+@keyframes sporeOrbit { to { transform: rotate(360deg); } }

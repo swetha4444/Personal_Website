@@ -7,7 +7,7 @@ import * as THREE from "three";
 const pickClip = (names) => names.find((n) => /idle|walk|stalk/i.test(n)) || names[0];
 
 // One model standing at a page element (#anchorId): sized to its height, following the page as it scrolls.
-function Walker({ url, anchorId, xFrac = 0.5, rotY = 0, size = 1, light = 0 }) {
+function Walker({ url, anchorId, xFrac = 0.5, rotY = 0, size = 1, light = 0, lightColor = "#ffd7a6", rim = 0 }) {
   const { scene, animations } = useGLTF(url);
   const group = useRef();
   const body = useRef();
@@ -63,7 +63,8 @@ function Walker({ url, anchorId, xFrac = 0.5, rotY = 0, size = 1, light = 0 }) {
   return (
     <group ref={group} visible={false}>
       {/* optional warm light that travels with the model, to lift dark scenes */}
-      {light > 0 && <pointLight position={[0, 0.7, 1.3]} intensity={light} color="#ffd7a6" distance={0} decay={2} />}
+      {light > 0 && <pointLight position={[0, 0.7, 1.3]} intensity={light} color={lightColor} distance={0} decay={2} />}
+      {rim > 0 && <pointLight position={[-0.9, 0.9, -0.5]} intensity={rim} color="#ff1f35" distance={0} decay={2} />}
       <group ref={body}>
         <primitive object={scene} />
       </group>
