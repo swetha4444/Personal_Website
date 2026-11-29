@@ -21,7 +21,12 @@ export default function Layout({ children }) {
       <MusicToggle />
       {children}
       <footer className="max-w-6xl mx-auto px-5 sm:px-8 pb-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 muted text-sm" style={{ borderTop: "1px solid var(--border)" }}>
-        <span>© {new Date().getFullYear()} {profile.name} · Demogorgon 3D model by <a href="https://sketchfab.com/gio.arindauli3" target="_blank" rel="noreferrer" style={{ color: "var(--a2)" }}>STVFX</a> on Sketchfab</span>
+        <div className="text-center sm:text-left">
+          <div>© {new Date().getFullYear()} {profile.name}</div>
+          <div className="mt-1 text-xs" style={{ opacity: 0.75 }}>
+            A fan tribute to Stranger Things (Netflix). Credits: 3D models by STVFX and their original artists · D8 cursor by Sharky Overlord · title lettering inspired by rob2.
+          </div>
+        </div>
         <div className="flex gap-5 text-lg">
           <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub /></a>
           <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><FaLinkedin /></a>
