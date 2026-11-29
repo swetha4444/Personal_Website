@@ -162,6 +162,8 @@ const intents = [
     run: () => ({ text: `${NAME} is a software developer and AI engineer. ${profile.about}\n\nCurrently: AI Engineer Intern at Fidelity, and finishing an MS in Computer Science at UMass Amherst (GPA 3.95).`, suggestions: ["Her experience", "Her projects", "Research papers"] }) },
 ];
 
+const GENERIC = new Set(["experience", "projects", "skills", "about", "research", "education", "now", "stats", "awards"]);
+
 // context for follow-up questions ("tell me more", "links")
 let last = null;
 
@@ -209,7 +211,13 @@ function answerCore(raw, prevChips) {
   const order = ["roll", "fun", "site", "contact", "resume", "hire", "education", "awards", "stats", "research", "now", "experience", "projects", "skills", "about"];
   for (const name of order) {
     const it = intents.find((i) => i.name === name);
-    if (it.test(q) || (it.test2 && it.test2(q))) { const a = it.run(q); last = a.ctx || null; return a; }
+    if (it.test(q) || (it.test2 && it.test2(q))) {
+      const a = it.run(q); last = a.ctx || null;
+      // list-style answers (all projects, all skills...) are "generic": fine for short questions, but a long
+      // free-form question that merely mentions "projects" deserves a real AI answer when one is available
+      if (!a.ctx && GENERIC.has(name)) a.generic = true;
+      return a;
+    }
   }
 
   // skill mentioned without a verb: "python?", "aws"
@@ -224,7 +232,7 @@ function answerCore(raw, prevChips) {
   const guess = prevChips.map((c) => { const ct = toks(c); const hit = ct.filter((t) => qt.some((x) => x === t || (x.length >= 3 && t.startsWith(x)))).length; return { c, sc: ct.length ? hit / ct.length : 0 }; }).sort((a, b) => b.sc - a.sc)[0];
   if (guess && guess.sc >= 0.5 && norm(guess.c) !== q) return answerCore(guess.c, []);
   last = null;
-  return { text: `I'm not sure I got that. I can tell you about ${FIRST}'s projects, experience, skills, research, education or how to contact her. Try one of these:`, suggestions: CHIPS_HOME };
+  return { text: `I'm not sure I got that. I can tell you about ${FIRST}'s projects, experience, skills, research, education or how to contact her. Try one of these:`, suggestions: CHIPS_HOME, unsure: true };
 }
 
 let lastChips = CHIPS_HOME;
