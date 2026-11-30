@@ -26,31 +26,36 @@ export default function Aurora() {
     const ctx = canvas.getContext("2d");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w, h, raf;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = 1;
     const resize = () => {
       w = canvas.clientWidth; h = canvas.clientHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
-    const count = Math.min(90, Math.floor((window.innerWidth * window.innerHeight) / 14000));
+    const count = Math.min(40, Math.floor((window.innerWidth * window.innerHeight) / 30000));
     const spores = Array.from({ length: count }, () => ({
       x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
       r: Math.random() * 2.2 + 0.4, vy: Math.random() * 0.35 + 0.08, ph: Math.random() * 6.28,
       sway: Math.random() * 0.6 + 0.2, hot: Math.random() < 0.25,
     }));
+    const mk = (c) => {
+      const k = document.createElement("canvas"); k.width = k.height = 32;
+      const x = k.getContext("2d"), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+      g.addColorStop(0, `rgba(${c},1)`); g.addColorStop(1, `rgba(${c},0)`);
+      x.fillStyle = g; x.fillRect(0, 0, 32, 32); return k;
+    };
+    const sprites = [mk("255,90,70"), mk("255,230,220")];
     const draw = (t) => {
+      if (document.hidden) { raf = requestAnimationFrame(draw); return; }
       ctx.clearRect(0, 0, w, h);
       for (const s of spores) {
         s.y -= s.vy; s.x += Math.sin(t / 1800 + s.ph) * s.sway * 0.4;
         if (s.y < -10) { s.y = h + 10; s.x = Math.random() * w; }
         const a = 0.25 + 0.35 * Math.sin(t / 900 + s.ph);
-        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 5);
-        const c = s.hot ? "255,90,70" : "255,230,220";
-        g.addColorStop(0, `rgba(${c},${Math.max(a, 0.05)})`);
-        g.addColorStop(1, `rgba(${c},0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 5, 0, 6.283); ctx.fill();
+        ctx.globalAlpha = Math.max(a, 0.05);
+        const d = s.r * 10;
+        ctx.drawImage(s.hot ? sprites[0] : sprites[1], s.x - d / 2, s.y - d / 2, d, d);
       }
       if (!reduce) raf = requestAnimationFrame(draw);
     };

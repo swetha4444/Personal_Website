@@ -64,10 +64,10 @@ h3, h4 { font-family: 'Special Elite', 'Courier Prime', monospace; font-weight: 
 
 /* ---------- Upside Down background ---------- */
 .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(ellipse at 50% 0%, #1a0508 0%, var(--bg) 65%); }
-.aurora .blob { position: absolute; border-radius: 50%; filter: blur(100px); will-change: transform; }
-.aurora .b1 { width: 60vmax; height: 60vmax; background: #b3001b; top: -25vmax; left: -20vmax; opacity: .42; animation: drift1 28s ease-in-out infinite alternate; }
-.aurora .b2 { width: 45vmax; height: 45vmax; background: #1f6f8b; top: 25vmax; right: -25vmax; opacity: .22; animation: drift2 34s ease-in-out infinite alternate; }
-.aurora .b3 { width: 50vmax; height: 50vmax; background: #ff5a1f; bottom: -30vmax; left: 15vw; opacity: .2; animation: drift3 40s ease-in-out infinite alternate; }
+.aurora .blob { position: absolute; border-radius: 50%; will-change: transform; }
+.aurora .b1 { width: 60vmax; height: 60vmax; background: radial-gradient(circle, #b3001b 0%, rgba(179,0,27,0) 68%); top: -25vmax; left: -20vmax; opacity: .42; animation: drift1 28s ease-in-out infinite alternate; }
+.aurora .b2 { width: 45vmax; height: 45vmax; background: radial-gradient(circle, #1f6f8b 0%, rgba(31,111,139,0) 68%); top: 25vmax; right: -25vmax; opacity: .22; animation: drift2 34s ease-in-out infinite alternate; }
+.aurora .b3 { width: 50vmax; height: 50vmax; background: radial-gradient(circle, #ff5a1f 0%, rgba(255,90,31,0) 68%); bottom: -30vmax; left: 15vw; opacity: .2; animation: drift3 40s ease-in-out infinite alternate; }
 @keyframes drift1 { to { transform: translate(20vmax, 12vmax) scale(1.2); } }
 @keyframes drift2 { to { transform: translate(-24vmax, 10vmax) scale(.9); } }
 @keyframes drift3 { to { transform: translate(16vmax, -14vmax) scale(1.15); } }
@@ -87,7 +87,6 @@ h3, h4 { font-family: 'Special Elite', 'Courier Prime', monospace; font-weight: 
 .aurora .grain {
   position: absolute; inset: 0; opacity: .08; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grainShift .6s steps(3) infinite;
 }
 @keyframes grainShift { 0% { transform: translate(0,0); } 33% { transform: translate(-3%, 2%); } 66% { transform: translate(2%, -3%); } }
 
@@ -95,8 +94,6 @@ h3, h4 { font-family: 'Special Elite', 'Courier Prime', monospace; font-weight: 
 .glass {
   background: var(--surface);
   border: 1px solid var(--border);
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
   border-radius: 4px;
   box-shadow: inset 0 0 0 4px rgba(0,0,0,.28), inset 0 0 0 5px rgba(255,70,80,.14), inset 0 0 40px rgba(255, 42, 61, 0.04), 0 10px 40px -20px rgba(0,0,0,.8);
 }
@@ -172,12 +169,12 @@ input, textarea { cursor: text; }
 
 
 /* typewritten "classified file" cards for experience */
-.dossier { background: linear-gradient(180deg, rgba(44,22,15,.8), rgba(24,11,8,.86)); border-color: rgba(201,162,74,.38); border-radius: 2px;
+.dossier { background: linear-gradient(180deg, rgba(40,20,14,.95), rgba(22,10,7,.96)); border-color: rgba(201,162,74,.38); border-radius: 2px;
   box-shadow: inset 0 0 0 5px rgba(0,0,0,.3), inset 0 0 0 6px rgba(201,162,74,.2), 0 10px 40px -20px rgba(0,0,0,.8); }
-.dossier-title { font-family: 'Special Elite', 'Courier Prime', monospace; font-weight: 400; font-size: 1.35rem; color: #f3e6cb; letter-spacing: .01em; }
-.dossier-date { font-family: var(--mono); font-size: 20px; color: #ffb347; letter-spacing: .06em; }
-.dossier-role { font-family: 'Courier Prime', monospace; font-size: 15px; color: #cdb99a; margin-top: 6px; letter-spacing: .02em; }
-.dossier-body { font-family: 'Courier Prime', monospace; font-size: 14.5px; line-height: 1.65; color: #bfae92; }
+.dossier-title { font-family: 'Special Elite', 'Courier Prime', monospace; font-weight: 400; font-size: 1.35rem; color: #fff3da; letter-spacing: .01em; }
+.dossier-date { font-family: var(--mono); font-size: 22px; color: #ffc46b; letter-spacing: .06em; }
+.dossier-role { font-family: 'Courier Prime', monospace; font-size: 16.5px; color: #eadbbd; margin-top: 8px; letter-spacing: .02em; }
+.dossier-body { font-family: 'Courier Prime', monospace; font-size: 16.5px; line-height: 1.75; color: #e9dcc3; }
 
 
 /* spore: a glowing seed with a couple of tiny particles orbiting it */
@@ -432,3 +429,10 @@ html.upside .spore { animation-duration: 1.4s; }
 .prose-table th { text-align: left; font-family: var(--mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: #ffb347; background: rgba(0,0,0,.35); }
 .prose-table th, .prose-table td { padding: .6rem .9rem; border-bottom: 1px solid rgba(255,255,255,.08); }
 .prose-table tr:last-child td { border-bottom: 0; }
+
+/* Work page cards */
+.exp-tag { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 18px; letter-spacing: .18em; color: #c9a24a; padding-bottom: 10px; border-bottom: 1px dashed rgba(201,162,74,.4); }
+.exp-stamp { color: #ffc46b; border: 1px solid rgba(255,196,107,.55); padding: 0 10px; letter-spacing: .08em; transform: rotate(-1.5deg); background: rgba(255,170,60,.08); }
+.exp-role { display: inline-block; margin-top: 10px; font-family: 'Courier Prime', monospace; font-size: 16px; color: #1a0d07; background: #e9c98a; padding: 2px 12px; font-weight: 700; letter-spacing: .02em; }
+.dossier-body .hl { color: #ffc46b; font-weight: 700; }
+.exp-skills { border-top: 1px dashed rgba(201,162,74,.3); }

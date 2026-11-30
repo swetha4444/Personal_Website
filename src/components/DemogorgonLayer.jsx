@@ -24,14 +24,17 @@ export default function DemogorgonLayer() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let alive = true;
-    Promise.all(
+    // wait until the page is idle so the big model files never compete with the first paint
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
+    const start = () => Promise.all(
       CANDIDATES.map((m) =>
         fetch(m.url, { method: "HEAD" })
           .then((r) => r.ok && !(r.headers.get("content-type") || "").includes("text/html"))
           .catch(() => false)
       )
     ).then((ok) => alive && setModels(CANDIDATES.filter((_, i) => ok[i])));
-    return () => { alive = false; };
+    const id = idle(start, { timeout: 4000 });
+    return () => { alive = false; window.cancelIdleCallback && window.cancelIdleCallback(id); };
   }, []);
   if (!models.length || pathname !== "/") return null; // only the home page has spots reserved
   return (
