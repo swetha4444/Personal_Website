@@ -8,6 +8,8 @@ import HeroScene from "../components/HeroScene";
 import NameTitle from "../components/NameTitle";
 import CharacterCard from "../components/CharacterCard";
 import AlphabetWall from "../components/AlphabetWall";
+import LightWall from "../components/LightWall";
+import ContactForm from "../components/ContactForm";
 import TimelineVine from "../components/TimelineVine";
 import UpsideDownRift from "../components/UpsideDownRift";
 
@@ -199,7 +201,7 @@ function Contact() {
           <AlphabetWall text="Final Chapter" className="mb-5" />
           <h2 className="text-3xl sm:text-5xl">Let's open a gate together</h2>
           <p className="muted mt-4 max-w-md mx-auto">Open to roles, research collaborations and interesting problems.</p>
-          <div className="mt-8"><Magnetic><a href={`mailto:${profile.email}`} className="btn btn-primary"><FaEnvelope size={13} /> Say hello</a></Magnetic></div>
+          <div className="mt-8"><ContactForm /></div>
           <p className="muted mt-5 text-sm" style={{ fontFamily: "var(--mono)", fontSize: 17, letterSpacing: ".04em" }}>
             <a href={`mailto:${profile.email}`} className="hover:text-white transition-colors">{profile.email}</a>
             <span className="mx-2" style={{ color: "var(--a1)" }}>·</span>
@@ -224,6 +226,7 @@ export default function Home() {
       <Featured />
       <UpsideDownRift />
       <Contact />
+      <LightWall />
     </motion.main>
   );
 }

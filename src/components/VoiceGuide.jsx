@@ -216,7 +216,7 @@ export default function VoiceGuide() {
         {invite && !open && (
           <motion.div
             initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10 }}
-            className="fixed left-4 sm:left-6 bottom-32 sm:bottom-36 z-[55] glass p-4"
+            className="fixed left-4 sm:left-6 bottom-44 sm:bottom-48 z-[55] glass p-4"
             style={{ width: "min(320px, calc(100vw - 2rem))", background: "rgba(14,4,6,.94)" }}
             role="dialog" aria-label="Voice tour invitation"
           >
@@ -240,7 +240,7 @@ export default function VoiceGuide() {
         {open && (
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 14 }}
-            className="fixed left-4 sm:left-6 bottom-32 sm:bottom-36 z-[60] glass overflow-hidden"
+            className="fixed left-4 sm:left-6 bottom-44 sm:bottom-48 z-[60] glass overflow-hidden"
             style={{ width: "min(350px, calc(100vw - 2rem))", background: "rgba(14,4,6,.95)" }}
             role="region" aria-label="Voice guide"
           >

@@ -21,6 +21,44 @@ function limited(ip) {
   return recent.length > LIMIT;
 }
 
+// Contact form: forwards a visitor's message to the owner's inbox through Resend (key stored as a Worker secret).
+const contactHits = new Map();
+function contactLimited(ip) {
+  const now = Date.now();
+  const recent = (contactHits.get(ip) || []).filter((t) => now - t < 60 * 60 * 1000);
+  recent.push(now);
+  contactHits.set(ip, recent);
+  if (contactHits.size > 5000) contactHits.clear();
+  return recent.length > 4; // 4 messages per IP per hour
+}
+const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+async function handleContact(request, env, cors) {
+  if (!env.RESEND_API_KEY || !env.CONTACT_TO) return json({ error: "Contact form is not configured" }, 500, cors);
+  if (contactLimited(request.headers.get("CF-Connecting-IP") || "unknown")) return json({ error: "Too many messages, try again later" }, 429, cors);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, cors); }
+  if (body.website) return json({ ok: true }, 200, cors); // honeypot: bots fill this in, people never see it
+  const email = String(body.email || "").trim().slice(0, 200);
+  const message = String(body.message || "").trim().slice(0, 3000);
+  const subject = String(body.subject || "").replace(/[\r\n]+/g, " ").trim().slice(0, 120) || "New message";
+  if (!EMAIL_RE.test(email)) return json({ error: "Please enter a valid email" }, 400, cors);
+  if (message.length < 3) return json({ error: "Please write a message" }, 400, cors);
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: "Portfolio <onboarding@resend.dev>",
+      to: [env.CONTACT_TO],
+      reply_to: email,
+      subject: `[Portfolio] ${subject}`,
+      tags: [{ name: "source", value: "portfolio-contact" }],
+      text: `Subject: ${subject}\nFrom: ${email}\n(Reply to this email to answer them directly.)\n\n${message}`,
+    }),
+  });
+  if (!r.ok) { console.log("resend error", r.status, (await r.text()).slice(0, 300)); return json({ error: "Could not send right now" }, 502, cors); }
+  return json({ ok: true }, 200, cors);
+}
+
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 
 export default {
@@ -38,6 +76,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: ok ? 204 : 403, headers: cors });
     if (request.method !== "POST") return json({ error: "POST only" }, 405, cors);
     if (!ok) return json({ error: "Origin not allowed" }, 403, cors);
+    if (new URL(request.url).pathname === "/contact") return handleContact(request, env, cors);
     if (!env.OPENROUTER_API_KEY) return json({ error: "Relay is not configured" }, 500, cors);
     if (limited(request.headers.get("CF-Connecting-IP") || "unknown")) return json({ error: "Too many requests, try again later" }, 429, cors);
 

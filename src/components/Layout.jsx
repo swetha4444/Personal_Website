@@ -7,6 +7,8 @@ import Vines from "./Vines";
 import DemogorgonLayer from "./DemogorgonLayer";
 import MusicToggle from "./MusicToggle";
 import VoiceGuide from "./VoiceGuide";
+import UpsideDown from "./UpsideDown";
+import EasterEggs from "./EasterEggs";
 import { profile } from "../data/content";
 
 export default function Layout({ children }) {
@@ -21,12 +23,14 @@ export default function Layout({ children }) {
       <Navbar />
       <MusicToggle />
       <VoiceGuide />
+      <UpsideDown />
+      <EasterEggs />
       {children}
       <footer className="max-w-6xl mx-auto px-5 sm:px-8 pb-28 sm:pb-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 muted text-sm" style={{ borderTop: "1px solid var(--border)" }}>
         <div className="text-center sm:text-left">
-          <div>© {new Date().getFullYear()} {profile.name}</div>
+          <div onClick={() => { window.__eggTaps = (window.__eggTaps || 0) + 1; if (window.__eggTaps >= 5) { window.__eggTaps = 0; window.dispatchEvent(new CustomEvent("egg", { detail: "run" })); } }}>© {new Date().getFullYear()} {profile.name}</div>
           <div className="mt-1 text-xs" style={{ opacity: 0.75 }}>
-            A fan tribute to Stranger Things (Netflix). Credits: 3D models by STVFX and their original artists · D8 cursor by Sharky Overlord · title lettering inspired by rob2.
+            Some doors open with the right words. A fan tribute to Stranger Things (Netflix). Credits: 3D models by STVFX and their original artists · D8 cursor by Sharky Overlord · title lettering inspired by rob2.
           </div>
         </div>
         <div className="flex gap-5 text-lg">
