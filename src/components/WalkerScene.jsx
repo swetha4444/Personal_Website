@@ -7,7 +7,7 @@ import * as THREE from "three";
 const pickClip = (names) => names.find((n) => /idle|walk|stalk/i.test(n)) || names[0];
 
 // One model standing at a page element (#anchorId): sized to its height, following the page as it scrolls.
-function Walker({ url, anchorId, xFrac = 0.5, rotY = 0, size = 1, light = 0, lightColor = "#ffd7a6", rim = 0 }) {
+function Walker({ url, anchorId, xFrac = 0.5, rotY = 0, size = 1, light = 0, lightColor = "#ffd7a6", rim = 0, still = false }) {
   const { scene, animations } = useGLTF(url);
   const group = useRef();
   const body = useRef();
@@ -17,10 +17,11 @@ function Walker({ url, anchorId, xFrac = 0.5, rotY = 0, size = 1, light = 0, lig
   const { viewport, gl } = useThree();
 
   useEffect(() => {
+    if (still) { Object.values(actions).forEach((a) => a?.stop()); return; } // a still model never plays its animation
     const clip = actions[pickClip(names)];
     clip?.reset().fadeIn(0.4).play();
     return () => { clip?.fadeOut(0.2); };
-  }, [actions, names]);
+  }, [actions, names, still]);
 
   useFrame(() => {
     const g = group.current;

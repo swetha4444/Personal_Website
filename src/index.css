@@ -384,3 +384,9 @@ html.upside .spore { animation-duration: 1.4s; }
 .cf-err { margin-top: .6rem; font-size: .9rem; color: #ff9aa2; text-align: center; }
 .cf-err a { text-decoration: underline; }
 .cf-done { max-width: 420px; margin: 0 auto; padding: 1.2rem; border: 1px solid rgba(255,42,61,.4); background: rgba(10,3,5,.6); border-radius: 6px; }
+/* compact contact form */
+.cf { gap: .2rem; max-width: 440px; }
+.cf-label { font-size: .95rem; margin-top: .25rem; }
+.cf-input { padding: 6px 14px; font-size: 1rem; }
+.cf-area { min-height: 4.6rem; }
+.cf-send { margin-top: .5rem; padding-top: 6px; padding-bottom: 6px; }

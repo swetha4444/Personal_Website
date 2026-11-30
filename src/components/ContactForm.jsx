@@ -50,7 +50,7 @@ export default function ContactForm() {
       <label className="cf-label" htmlFor="cf-sub">Subject</label>
       <input id="cf-sub" className="lw-input cf-input" type="text" required maxLength={120} placeholder="What's this about?" value={subject} onChange={(e) => setSubject(e.target.value)} />
       <label className="cf-label" htmlFor="cf-msg">Message</label>
-      <textarea id="cf-msg" className="lw-input cf-input cf-area" required minLength={3} maxLength={3000} rows={5} placeholder="Say hello, share an opportunity, or ask anything…" value={message} onChange={(e) => setMessage(e.target.value)} />
+      <textarea id="cf-msg" className="lw-input cf-input cf-area" required minLength={3} maxLength={3000} rows={3} placeholder="Say hello, share an opportunity, or ask anything…" value={message} onChange={(e) => setMessage(e.target.value)} />
       {/* hidden trap field: people never see it, bots fill it in */}
       <input className="cf-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={trap} onChange={(e) => setTrap(e.target.value)} />
       <button className="btn btn-primary cf-send" type="submit" disabled={state === "sending"}><FaPaperPlane size={13} /> {state === "sending" ? "Sending…" : "Send message"}</button>

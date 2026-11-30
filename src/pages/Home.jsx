@@ -195,14 +195,14 @@ function Featured() {
 function Contact() {
   return (
     <section id="home-contact" className="relative z-10 -mt-40 max-w-6xl mx-auto px-5 sm:px-8 pb-24 grid md:grid-cols-[1fr_minmax(260px,420px)] gap-6 md:gap-10 items-end">
-      <Reveal className="glass p-10 sm:p-14 text-center relative overflow-hidden">
+      <Reveal className="glass p-6 sm:p-8 text-center relative overflow-hidden">
         <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 50% 0%, var(--a1), transparent 60%)" }} />
         <div className="relative">
-          <AlphabetWall text="Final Chapter" className="mb-5" />
-          <h2 className="text-3xl sm:text-5xl">Let's open a gate together</h2>
-          <p className="muted mt-4 max-w-md mx-auto">Open to roles, research collaborations and interesting problems.</p>
-          <div className="mt-8"><ContactForm /></div>
-          <p className="muted mt-5 text-sm" style={{ fontFamily: "var(--mono)", fontSize: 17, letterSpacing: ".04em" }}>
+          <AlphabetWall text="Final Chapter" className="mb-3" />
+          <h2 className="text-2xl sm:text-4xl">Let's open a gate together</h2>
+          <p className="muted mt-2 max-w-md mx-auto text-sm sm:text-base">Open to roles, research collaborations and interesting problems.</p>
+          <div className="mt-4"><ContactForm /></div>
+          <p className="muted mt-3 text-sm" style={{ fontFamily: "var(--mono)", fontSize: 15, letterSpacing: ".04em" }}>
             <a href={`mailto:${profile.email}`} className="hover:text-white transition-colors">{profile.email}</a>
             <span className="mx-2" style={{ color: "var(--a1)" }}>·</span>
             <a href={`mailto:${profile.emailPersonal}`} className="hover:text-white transition-colors">{profile.emailPersonal}</a>
