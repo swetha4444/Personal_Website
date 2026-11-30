@@ -6,10 +6,11 @@ import { profile } from "../data/content";
 
 const links = [
   { to: "/", label: "Home", end: true },
+  { to: "/about", label: "About" },
   { to: "/work", label: "Work" },
   { to: "/projects", label: "Projects" },
   { to: "/research", label: "Research" },
-  { to: "/about", label: "About" },
+  { to: "/blog", label: "Blog" },
 ];
 
 export default function SiteNav() {

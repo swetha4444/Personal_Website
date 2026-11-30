@@ -20,6 +20,14 @@ export const projects = [
         tags: ["PyTorch", "YOLOv8", "Cellpose", "Graph Attention Networks", "3D Vision", "Neuroscience"],
     },
     {
+        title: "Self-Supervised Human Activity Recognition with Spiking Networks",
+        description: "A spiking-Transformer model for wearable motion data, trained with self-supervised learning: 69.5% accuracy and 69.3% macro-F1 across 18 activities.",
+        para: "A PyTorch pipeline that learns activity representations from phone and watch motion data (accelerometer and gyroscope, sampled at 20 Hz in 10-second windows with a 5-second stride). A spiking-Transformer encoder with hybrid spike encoding is pre-trained with self-supervised, augmentation-prediction pretext tasks (reversed, permuted, scaled and warped signals); the frozen encoder then feeds linear-probe and MLP classification heads for transfer learning, and the deployed head is tested on held-out data. The model reaches 69.5% accuracy and 69.3% macro-F1 across 18 activities, and the study analyses the accuracy-versus-sparsity trade-offs of spiking networks.",
+        github_link: "https://github.com/swetha4444/Spiking-HAR-SSL",
+        images: [process.env.PUBLIC_URL + "/images/projects/snn-har.webp"],
+        tags: ["PyTorch", "SimCLR", "Spiking Neural Networks", "Self-Supervised Learning", "Transformers", "IMU", "Human Activity Recognition"],
+    },
+    {
         title: "AirgapAgentLite - Privacy-Preserving LLM Framework",
         description: "RL-based two-LLM AirGapAgent pipeline for PII sharing decisions; 11–14× faster inference, +48% utility and +10% privacy.",
         para: "Built a RL-based two-LLM AirGapAgent pipeline using Mistral-7B on GPU and enforced contextual privacy via a hybrid, lightweight data minimizer (rule-based + small LLM/transformer) optimized with GRPO, Grouped PPO, RL, targeting privacy retention under adversarial prompt attacks while preserving utility. Achieved 11–14× faster inference than the LLM baseline, +48% utility and +10% privacy, and near-perfect utility and privacy with deterministic outputs versus high-variance LLM decisions. Evaluated baseline LLM minimizers (Qwen2.5, Mistral, Llama) on 2K+ samples.",
@@ -102,19 +110,6 @@ export const projects = [
         tags: ["Python", "Pygame", "TKinter", "Pathfinding", "A* Search", "BFS", "DFS", "Visualization"],
     },
     {
-        title: "MERN Stack Project - Expense-Tracker",
-        description: "A MERN stack application to track expenses and visualize spending habits.",
-        para: "Keeping track of your expenses is an important part of managing your overall finances. This MERN stack application allows users to keep a detailed account of their expenses and gain graphical insights into their spending habits using Chart.js. The system is built with a React frontend, styled with Bootstrap, and powered by a Node.js/Express backend and a MongoDB database.",
-        github_link: "",
-        images: [
-            process.env.PUBLIC_URL +"/images/projects/expense1.png",
-            process.env.PUBLIC_URL +"/images/projects/expense2.gif",
-            process.env.PUBLIC_URL +"/images/projects/expense3.gif",
-            process.env.PUBLIC_URL +"/images/projects/expense4.gif",
-        ],
-        tags: ["MERN", "MongoDB", "Express", "React", "Node.js", "Chart.js", "Bootstrap", "HTML", "CSS"],
-    },
-    {
         title: "TeamX: Fantasy Sports Platform",
         description: "A full-stack fantasy sports platform with real-time scoring, built with Flutter, Spring Boot, and Kafka.",
         para: "TeamX is a full-stack fantasy sports platform where users create virtual teams and compete based on real-time player performance. The system is built on a microservices architecture, featuring a Flutter app for the frontend and a robust backend powered by Spring Boot and Java. Real-time data processing is handled by a Kafka cluster, which streams live match updates and point calculations. Data is stored across multiple MongoDB databases for scalability and integrity. A key innovation was developing a mock data generator to simulate live sports data, overcoming API rate limits during development and ensuring continuous testing of the real-time scoring and leaderboard features.",
@@ -161,6 +156,14 @@ export const experience = [
             'Shipped the BirdFluMap React UI and R analytics REST API; automated ingestion with AWS ECS/EventBridge, Docker and GitHub Actions CI/CD; Redis caching cut I/O wait 70%.',
         ],
         skills: ['FastAPI', 'Terraform', 'AWS ECS', 'Android', 'React', 'PyTorch', 'YOLOv8'],
+        links: [
+            { label: "KeyMaker overview", href: "https://docs.campusgenai.org/keymaker/overview/" },
+            { label: "KeyMaker usage docs", href: "https://docs.campusgenai.org/keymaker/getting-started/" },
+            { label: "Campus GenAI", href: "https://www.campusgenai.org/about" },
+            { label: "Shimmer app (GitHub)", href: "https://github.com/cosda-umass/shimmer-docking-android" },
+            { label: "BirdFluMap live UI", href: "https://www.birdflumap.org/" },
+            { label: "BirdFlow API (GitHub)", href: "https://github.com/UMassCDS/BirdFlowAPI" },
+        ],
     },
     {
         id: 'job3',
@@ -173,6 +176,9 @@ export const experience = [
             'Evaluated outputs with LLM-as-judge/G-Eval, human annotation checks and GEPA prompt optimization. Published at EMNLP 2026.',
         ],
         skills: ['GraphRAG', 'BM25', 'Knowledge Graphs', 'G-Eval', 'GEPA', 'Python'],
+        links: [
+            { label: "EMNLP 2026 paper", href: "https://arxiv.org/pdf/2609.30184" },
+        ],
     },
     {
         id: 'job4',
@@ -251,6 +257,7 @@ export const profile = {
   tagline: "I build LLM agents and the platforms beneath them, from model to cloud to a polished interface.",
   about: "I thrive at the intersection of artificial intelligence and software engineering, architecting intelligent systems from the ground up. My journey spans the full development lifecycle, from LLM agents and evaluation pipelines to web and Android apps deployed on AWS. I care about reusable components, rigorous testing and building things that are robust, efficient and a pleasure to use.",
   email: "ssaseendran@umass.edu",
+  emailPersonal: "swethasaseendran44@gmail.com",
   github: "https://github.com/swetha4444",
   linkedin: "https://www.linkedin.com/in/swetha-saseendran-794749194/",
   scholar: "https://scholar.google.com/citations?user=CmC9cIoAAAAJ",

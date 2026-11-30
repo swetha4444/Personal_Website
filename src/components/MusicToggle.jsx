@@ -119,15 +119,15 @@ export default function MusicToggle() {
       onClick={toggle}
       aria-label={on ? "Pause song" : "Play song"}
       aria-pressed={on}
-      className="fixed bottom-6 left-6 z-50 btn"
-      style={{ padding: "6px 14px" }}
+      className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-50 btn"
+      style={{ padding: "6px 12px" }}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 1.2 }}
       whileTap={{ scale: 0.94 }}
     >
       <span className={`eq ${on ? "on" : ""}`}><i /><i /><i /><i /></span>
-      {on ? "Pause song" : "Play song"}
+      <span className="hidden sm:inline">{on ? "Pause song" : "Play song"}</span>
     </motion.button>
   );
 }
