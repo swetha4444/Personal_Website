@@ -83,6 +83,13 @@ export default function VoiceGuide() {
   }), []);
 
   const scrollToId = useCallback(async (id) => {
+    // all papers live in one book: ask it to open at the right paper
+    const pub = /^pub-(\d+)$/.exec(id);
+    if (pub) {
+      for (let k = 0; k < 40 && !document.getElementById("pub-book"); k++) await sleep(100);
+      window.dispatchEvent(new CustomEvent("guide:openPaper", { detail: { index: Number(pub[1]) } }));
+      id = "pub-book";
+    }
     for (let k = 0; k < 40; k++) {
       const el = document.getElementById(id);
       if (el) {
