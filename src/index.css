@@ -390,3 +390,45 @@ html.upside .spore { animation-duration: 1.4s; }
 .cf-input { padding: 6px 14px; font-size: 1rem; }
 .cf-area { min-height: 4.6rem; }
 .cf-send { margin-top: .5rem; padding-top: 6px; padding-bottom: 6px; }
+
+/* Journal posts */
+.prose-file { color: #d8c8a8; font-size: 17px; line-height: 1.8; }
+.prose-file p { margin: 0 0 1.1rem; }
+.prose-file h2, .prose-file h3, .prose-file h4 { color: var(--text); font-weight: 700; margin: 2rem 0 .7rem; line-height: 1.25; }
+.prose-file h2 { font-size: 1.6rem; } .prose-file h3 { font-size: 1.25rem; }
+.prose-file ul, .prose-file ol { margin: 0 0 1.2rem 1.4rem; } .prose-file ul { list-style: disc; } .prose-file ol { list-style: decimal; }
+.prose-file li { margin: .3rem 0; }
+.prose-file a { color: #ff7a85; text-decoration: underline; text-underline-offset: 3px; }
+.prose-file strong { color: #fff; }
+.prose-file code { font-family: var(--mono); font-size: .88em; background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 5px; }
+.prose-file pre { background: rgba(0,0,0,.45); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; overflow-x: auto; margin: 0 0 1.3rem; }
+.prose-file pre code { background: none; padding: 0; font-size: .85rem; }
+.prose-file blockquote { border-left: 3px solid #b80f1c; padding: .2rem 0 .2rem 1rem; margin: 0 0 1.2rem; color: #f0e2c4; font-style: italic; }
+.prose-file img { max-width: 100%; border-radius: 12px; margin: 1rem 0; }
+
+/* Blog design */
+.blog-card { position: relative; overflow: hidden; padding: 1.6rem; transition: transform .3s, box-shadow .3s, border-color .3s; }
+.blog-card:hover { transform: translateY(-5px) rotate(-.4deg); box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 30px rgba(255,42,61,.18); border-color: rgba(255,90,100,.5); }
+.blog-lead { padding: 2.2rem 2rem; }
+.blog-num { position: absolute; right: 1rem; bottom: -1.4rem; font-family: "Special Elite", var(--mono), serif; font-size: 7rem; line-height: 1; color: rgba(255,255,255,.045); pointer-events: none; }
+.blog-lead .blog-num { font-size: 11rem; bottom: -2.4rem; }
+.blog-title-lg { font-family: "Special Elite", var(--mono), serif; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.15; color: #f6e8c8; margin-top: .2rem; }
+.blog-read { margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #ff7a85; transition: gap .25s; }
+.blog-card:hover .blog-read { gap: .8rem; }
+.read-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; transform-origin: 0 50%; background: linear-gradient(90deg, #b80f1c, #ff2a3d, #ff9a3d); z-index: 70; box-shadow: 0 0 10px rgba(255,42,61,.8); }
+.post-sheet { position: relative; padding: 3rem 3.4rem 2.4rem; }
+@media (max-width: 640px) { .post-sheet { padding: 2.2rem 1.2rem 1.5rem; } }
+@media (min-width: 1024px) { .prose-file { font-size: 18px; } }
+.post-sheet .tape { top: -12px; left: 50%; transform: translateX(-50%) rotate(-2deg); }
+.post-title { font-family: "Special Elite", var(--mono), serif; font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.12; color: #f6e8c8; margin-top: .3rem; }
+.post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; font-family: var(--mono); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: #b9a784; }
+.post-share { margin-left: auto; font: inherit; color: #ff7a85; border: 1px solid rgba(255,90,100,.35); border-radius: 999px; padding: 2px 12px; background: transparent; cursor: pointer; }
+.post-share:hover { background: rgba(255,42,61,.15); }
+.post-rule { border: 0; height: 1px; margin: 1.6rem 0; background: linear-gradient(90deg, transparent, rgba(255,90,100,.5), transparent); }
+.post-end { text-align: center; color: #b80f1c; font-size: 1.6rem; margin-top: 2rem; }
+.prose-file > p:first-of-type::first-letter { float: left; font-family: "Special Elite", var(--mono), serif; font-size: 3.6rem; line-height: .85; padding: .35rem .6rem 0 0; color: #ff2a3d; text-shadow: 0 0 18px rgba(255,42,61,.45); }
+.prose-table { overflow-x: auto; margin: 0 0 1.4rem; border: 1px solid var(--border); border-radius: 12px; }
+.prose-table table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.prose-table th { text-align: left; font-family: var(--mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: #ffb347; background: rgba(0,0,0,.35); }
+.prose-table th, .prose-table td { padding: .6rem .9rem; border-bottom: 1px solid rgba(255,255,255,.08); }
+.prose-table tr:last-child td { border-bottom: 0; }

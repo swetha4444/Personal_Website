@@ -10,6 +10,7 @@ const links = [
   { to: "/work", label: "Work" },
   { to: "/projects", label: "Projects" },
   { to: "/research", label: "Research" },
+  { to: "/blog", label: "Blog" },
 ];
 
 export default function SiteNav() {

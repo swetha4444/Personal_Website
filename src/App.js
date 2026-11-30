@@ -9,6 +9,8 @@ import Projects from './pages/Projects';
 import About from './pages/About';
 import Research from './pages/Research';
 import Experience from './pages/Experience';
+import Blog from './pages/Blog';
+import BlogPost from './pages/BlogPost';
 
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -28,6 +30,8 @@ function AppContent() {
           <Route path="/work" element={<Experience />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/research" element={<Research />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
