@@ -8,16 +8,15 @@ import { usePosts, fmtDate } from "../blog/usePosts";
 export default function Blog() {
   const posts = usePosts();
   const [tag, setTag] = useState("All");
-  const tags = useMemo(() => ["All", ...Array.from(new Set((posts || []).flatMap((p) => p.meta.tags)))], [posts]);
-  const shown = (posts || []).filter((p) => tag === "All" || p.meta.tags.includes(tag));
+  const tags = useMemo(() => ["All", ...Array.from(new Set(posts.flatMap((p) => p.meta.tags)))], [posts]);
+  const shown = posts.filter((p) => tag === "All" || p.meta.tags.includes(tag));
   const num = (p) => String(posts.length - posts.indexOf(p)).padStart(3, "0");
   const [lead, ...rest] = shown;
 
   return (
     <Page eyebrow="Chapter Six · Blog" title="Field notes" subtitle="Things I'm learning, building and thinking about. Newest entry first.">
-      {!posts && <p className="muted">Decrypting the files…</p>}
-      {posts && posts.length === 0 && <p className="muted">No entries yet.</p>}
-      {posts && posts.length > 0 && (
+      {posts.length === 0 && <p className="muted">No entries yet.</p>}
+      {posts.length > 0 && (
         <>
           {tags.length > 2 && (
             <div className="flex flex-wrap gap-3 mb-8">

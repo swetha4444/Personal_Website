@@ -14,10 +14,10 @@ function Progress() {
 export default function BlogPost() {
   const { slug } = useParams();
   const posts = usePosts();
-  const i = posts ? posts.findIndex((p) => p.slug === slug) : -1;
+  const i = posts.findIndex((p) => p.slug === slug);
   const post = i >= 0 ? posts[i] : null;
   const newer = i > 0 ? posts[i - 1] : null;
-  const older = i >= 0 && i < (posts || []).length - 1 ? posts[i + 1] : null;
+  const older = i >= 0 && i < posts.length - 1 ? posts[i + 1] : null;
   const [copied, setCopied] = useState(false);
   useEffect(() => { setCopied(false); }, [slug]);
   const share = () => { try { navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* ignore */ } };
@@ -26,8 +26,7 @@ export default function BlogPost() {
     <motion.main className="max-w-5xl mx-auto px-5 sm:px-8 pt-32 pb-24" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.5 }}>
       <Progress />
       <Link to="/blog" className="btn mb-6 inline-flex"><FaArrowLeft size={12} /> All entries</Link>
-      {!posts && <p className="muted">Decrypting the file…</p>}
-      {posts && !post && <p className="muted">That entry is missing from the archive.</p>}
+      {!post && <p className="muted">That entry is missing from the archive.</p>}
       {post && (
         <article className="dossier file post-sheet">
           <span className="tape" aria-hidden="true" />

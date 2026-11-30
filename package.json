@@ -26,6 +26,9 @@
     "web-vitals": "^2.1.4"
   },
   "scripts": {
+    "posts": "node scripts/build-posts.js",
+    "prestart": "npm run posts",
+    "prebuild": "npm run posts",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
