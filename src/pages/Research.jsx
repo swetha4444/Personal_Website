@@ -9,7 +9,7 @@ export default function Research() {
     <Page eyebrow="Chapter Five · Research" title="Publications" subtitle="Computer vision, NLP and compression research.">
       <div className="grid gap-6 max-w-4xl">
         {publications.map((p, i) => (
-          <Reveal key={p.title} delay={i * 0.05}>
+          <Reveal key={p.title} id={`pub-${i}`} delay={i * 0.05}>
             <SpotCard className="p-7 sm:p-8">
               <div className="flex items-center gap-3 mb-3">
                 <span className="chip">{p.year}</span>

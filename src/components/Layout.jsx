@@ -6,6 +6,7 @@ import Navbar from "./SiteNav";
 import Vines from "./Vines";
 import DemogorgonLayer from "./DemogorgonLayer";
 import MusicToggle from "./MusicToggle";
+import VoiceGuide from "./VoiceGuide";
 import { profile } from "../data/content";
 
 export default function Layout({ children }) {
@@ -19,6 +20,7 @@ export default function Layout({ children }) {
       <DemogorgonLayer />
       <Navbar />
       <MusicToggle />
+      <VoiceGuide />
       {children}
       <footer className="max-w-6xl mx-auto px-5 sm:px-8 pb-28 sm:pb-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 muted text-sm" style={{ borderTop: "1px solid var(--border)" }}>
         <div className="text-center sm:text-left">

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { FaGithub, FaLinkedin, FaGraduationCap, FaArrowRight, FaEnvelope } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaGraduationCap, FaArrowRight, FaEnvelope, FaMicrophone } from "react-icons/fa";
 import { profile, skills, stats, experience, projects } from "../data/content";
 import { Reveal, SpotCard, Magnetic, Tilt, stagger, item } from "../components/motion";
 import HeroScene from "../components/HeroScene";
@@ -59,6 +59,7 @@ function Hero() {
           <motion.div className="flex flex-wrap gap-3 mt-8 justify-center md:justify-start" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.25, duration: 0.8, ease }}>
             <Magnetic><Link to="/projects" className="btn btn-primary">View my work <FaArrowRight size={12} /></Link></Magnetic>
             <Magnetic><a href={`mailto:${profile.email}`} className="btn"><FaEnvelope size={13} /> Get in touch</a></Magnetic>
+            <Magnetic><button className="btn" onClick={() => window.dispatchEvent(new CustomEvent("guide:start"))}><FaMicrophone size={13} /> Voice tour</button></Magnetic>
           </motion.div>
           <motion.div className="flex gap-5 mt-8 text-xl muted justify-center md:justify-start" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }}>
             <a className="hover:text-white transition-colors" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub /></a>
@@ -127,7 +128,7 @@ function SkillsMarquee() {
 
 function About() {
   return (
-    <section className="max-w-6xl mx-auto px-5 sm:px-8 pb-28 grid md:grid-cols-[minmax(170px,250px)_1fr] gap-6 md:gap-10 items-end">
+    <section id="home-about" className="max-w-6xl mx-auto px-5 sm:px-8 pb-28 grid md:grid-cols-[minmax(170px,250px)_1fr] gap-6 md:gap-10 items-end">
       {/* spot where the 3D Vecna model stands (rendered by DemogorgonLayer when public/models/vecna.glb exists) */}
       <div id="vecna-spot" className="hidden md:block h-[min(480px,62vh)]" aria-hidden="true" />
       <div>
@@ -148,7 +149,7 @@ function About() {
 
 function Experience() {
   return (
-    <section className="max-w-4xl mx-auto px-5 sm:px-8 pb-28">
+    <section id="home-experience" className="max-w-4xl mx-auto px-5 sm:px-8 pb-28">
       <SectionHead eyebrow="Chapter Three · Experience" title="Where I've worked" to="/work" />
       <div className="relative pl-8">
         <TimelineVine />
@@ -171,7 +172,7 @@ function Experience() {
 
 function Featured() {
   return (
-    <section className="max-w-6xl mx-auto px-5 sm:px-8 pb-28">
+    <section id="home-projects" className="max-w-6xl mx-auto px-5 sm:px-8 pb-28">
       <SectionHead eyebrow="Chapter Four · Files" title="Selected work" to="/projects" />
       <div className="grid md:grid-cols-2 gap-6">
         {projects.slice(0, 4).map((p, i) => (
@@ -191,7 +192,7 @@ function Featured() {
 
 function Contact() {
   return (
-    <section className="relative z-10 -mt-40 max-w-6xl mx-auto px-5 sm:px-8 pb-24 grid md:grid-cols-[1fr_minmax(260px,420px)] gap-6 md:gap-10 items-end">
+    <section id="home-contact" className="relative z-10 -mt-40 max-w-6xl mx-auto px-5 sm:px-8 pb-24 grid md:grid-cols-[1fr_minmax(260px,420px)] gap-6 md:gap-10 items-end">
       <Reveal className="glass p-10 sm:p-14 text-center relative overflow-hidden">
         <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 50% 0%, var(--a1), transparent 60%)" }} />
         <div className="relative">

@@ -14,7 +14,7 @@ export default function Experience() {
       <div ref={ref} className="relative pl-8 sm:pl-12 max-w-4xl">
         <TimelineVine progress={scaleY} />
         {experience.map((e, i) => (
-          <Reveal key={e.id} className="relative mb-8">
+          <Reveal key={e.id} id={`job-${e.id}`} className="relative mb-8">
             <span className="spore left-[-31px] sm:left-[-47px]" style={{ top: 26 }} aria-hidden="true" />
             <SpotCard className="p-6 sm:p-8 dossier" tilt={2}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -46,7 +46,7 @@ const PROJECT_ALIASES = {
   "House Prices": ["house", "housing", "zillow", "price", "prices"],
   "Product Review": ["product review", "reviews", "review analysis"],
   "Path Finding": ["pathfinding", "path finding", "a*", "bfs", "dfs"],
-  "Expense": ["expense", "mern", "tracker"],
+  "Activity Recognition": ["activity recognition", "spiking", "snn", "simclr", "imu", "self-supervised", "self supervised", "har", "wearable activity", "motion data"],
   "TeamX": ["teamx", "fantasy", "flutter"],
 };
 const SKILL_GROUPS = {
@@ -80,7 +80,11 @@ function findProject(q, qt) {
   for (const p of projects) {
     const key = titleKey(p);
     let sc = 0;
-    if (key) for (const w of PROJECT_ALIASES[key]) { if (q.includes(w)) sc += w.length > 4 ? 4 : 2; else if (!w.includes(" ") && w.length >= 6 && fuzzyHas(qt, w)) sc += 3; }
+    if (key) for (const w of PROJECT_ALIASES[key]) {
+      // short aliases (snn, har, imu...) must match as whole words; longer ones can match anywhere
+      if (w.length <= 4 ? new RegExp(`(^|[^a-z0-9])${w.replace(/[*+.]/g, "\\$&")}($|[^a-z0-9])`).test(q) : q.includes(w)) sc += w.length > 4 ? 4 : 3;
+      else if (!w.includes(" ") && w.length >= 6 && fuzzyHas(qt, w)) sc += 3;
+    }
     for (const t of toks(p.title)) if (t.length > 3 && qt.includes(t)) sc += 1;
     if (sc > bestScore) { bestScore = sc; best = p; }
   }
@@ -162,6 +166,8 @@ const intents = [
     run: () => ({ text: `${NAME} is a software developer and AI engineer. ${profile.about}\n\nCurrently: AI Engineer Intern at Fidelity, and finishing an MS in Computer Science at UMass Amherst (GPA 3.95).`, suggestions: ["Her experience", "Her projects", "Research papers"] }) },
 ];
 
+// where each topic lives on the site (the voice guide scrolls / navigates there while it explains)
+const NAV = { projects: { route: "/projects" }, experience: { route: "/work" }, now: { route: "/work" }, research: { route: "/research" }, about: { route: "/about" }, education: { route: "/about" }, awards: { route: "/about" }, skills: { route: "/about" }, stats: { route: "/" , anchor: "home-about" }, contact: { route: "/", anchor: "home-contact" }, hire: { route: "/", anchor: "home-contact" }, resume: { route: "/about" } };
 const GENERIC = new Set(["experience", "projects", "skills", "about", "research", "education", "now", "stats", "awards"]);
 
 // context for follow-up questions ("tell me more", "links")
@@ -216,6 +222,7 @@ function answerCore(raw, prevChips) {
       // list-style answers (all projects, all skills...) are "generic": fine for short questions, but a long
       // free-form question that merely mentions "projects" deserves a real AI answer when one is available
       if (!a.ctx && GENERIC.has(name)) a.generic = true;
+      if (NAV[name]) a.nav = NAV[name];
       return a;
     }
   }
@@ -235,9 +242,20 @@ function answerCore(raw, prevChips) {
   return { text: `I'm not sure I got that. I can tell you about ${FIRST}'s projects, experience, skills, research, education or how to contact her. Try one of these:`, suggestions: CHIPS_HOME, unsure: true };
 }
 
+function navFor(r) {
+  if (r.nav) return r.nav;
+  const c = r.ctx;
+  if (!c) return null;
+  if (c.type === "project") return { route: "/projects", project: c.title };
+  if (c.type === "job") return { route: "/work", anchor: `job-${c.id}` };
+  if (c.type === "pub") return { route: "/research", anchor: `pub-${publications.findIndex((p) => p.title === c.title)}` };
+  return null;
+}
+
 let lastChips = CHIPS_HOME;
 export function answer(raw) {
   const r = answerCore(raw, lastChips);
+  r.nav = navFor(r);
   lastChips = r.suggestions && r.suggestions.length ? r.suggestions : CHIPS_HOME;
   return r;
 }
