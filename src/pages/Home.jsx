@@ -130,9 +130,7 @@ function SkillsMarquee() {
 
 function About() {
   return (
-    <section id="home-about" className="max-w-6xl mx-auto px-5 sm:px-8 pb-28 grid md:grid-cols-[minmax(170px,250px)_1fr] gap-6 md:gap-10 items-end">
-      {/* spot where the 3D Vecna model stands (rendered by DemogorgonLayer when public/models/vecna.glb exists) */}
-      <div id="vecna-spot" className="hidden md:block h-[min(480px,62vh)]" aria-hidden="true" />
+    <section id="home-about" className="max-w-6xl mx-auto px-5 sm:px-8 pb-28">
       <div>
         <SectionHead eyebrow="Chapter Two · About" title="Where AI meets engineering" to="/about" />
         <div className="grid md:grid-cols-5 gap-6">

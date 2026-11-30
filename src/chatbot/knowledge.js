@@ -43,7 +43,7 @@ export function buildKnowledge(d) {
     `- Portfolio website: ${SITE}`, `- Resume (PDF): ${SITE}resume/Swetha_Saseendran_Resume.pdf`, "");
 
   add("ABOUT THIS WEBSITE",
-    "The site is a Stranger Things fan tribute (Upside Down theme) built with React, Tailwind CSS, Framer Motion and three.js, with 3D models of the Demogorgon, Vecna and Castle Byers, a Dungeons & Dragons character card on the home page, and this chatbot.");
+    "The site is a Stranger Things fan tribute (Upside Down theme) built with React, Tailwind CSS, Framer Motion and three.js, with 3D models of the Demogorgon and Castle Byers, a Dungeons & Dragons character card on the home page, and this chatbot.");
   return out.join("\n");
 }
 
