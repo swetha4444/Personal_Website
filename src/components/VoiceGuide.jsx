@@ -313,13 +313,15 @@ export default function VoiceGuide() {
             <div className="flex items-center gap-2 px-3 pb-2">
               <button className="btn btn-intro" style={{ padding: "5px 12px", fontSize: 18 }} onClick={runIntro}><FaPlay size={10} /> Intro</button>
               <button className="btn" style={{ padding: "5px 12px", fontSize: 18 }} onClick={() => runTour(0)}>Tour</button>
+              {SR && (
+                <button className={`btn ${status === "listening" ? "btn-primary" : ""}`} style={{ padding: "5px 12px", marginLeft: "auto" }} aria-label={status === "listening" ? "Stop listening" : "Ask with your voice"} onClick={listen}><FaMicrophone size={12} /> {status === "listening" ? "Listening" : "Ask"}</button>
+              )}
+            </div>
+            <div className="flex items-center gap-2 px-3 pb-3">
               <button className="btn" style={{ padding: "5px 10px" }} aria-label="Previous" onClick={() => runTour(Math.max(tourIdx.current - 1, 0))}><FaBackward size={11} /></button>
               <button className="btn" style={{ padding: "5px 10px" }} aria-label={status === "paused" ? "Resume" : "Pause"} onClick={() => (status === "paused" ? runTour(tourIdx.current) : handle("pause"))}>{status === "paused" ? <FaPlay size={11} /> : <FaPause size={11} />}</button>
               <button className="btn" style={{ padding: "5px 10px" }} aria-label="Next" onClick={() => runTour(Math.min(tourIdx.current + 1, TOUR.length - 1))}><FaForward size={11} /></button>
               <button className="btn" style={{ padding: "5px 10px" }} aria-label="Stop" onClick={() => handle("stop")}><FaStop size={11} /></button>
-              {SR && (
-                <button className={`btn ${status === "listening" ? "btn-primary" : ""}`} style={{ padding: "5px 12px", marginLeft: "auto" }} aria-label={status === "listening" ? "Stop listening" : "Ask with your voice"} onClick={listen}><FaMicrophone size={12} /></button>
-              )}
             </div>
 
             <form onSubmit={submitTyped} className="flex gap-2 p-3" style={{ borderTop: "1px solid var(--border)" }}>
