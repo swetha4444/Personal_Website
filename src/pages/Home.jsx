@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { FaGithub, FaLinkedin, FaGraduationCap, FaArrowRight, FaEnvelope, FaMicrophone } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaGraduationCap, FaArrowRight, FaEnvelope } from "react-icons/fa";
 import { profile, skills, stats, experience, projects } from "../data/content";
 import { Reveal, SpotCard, Magnetic, Tilt, stagger, item } from "../components/motion";
 import HeroScene from "../components/HeroScene";
