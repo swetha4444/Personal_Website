@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaMicrophone, FaStop, FaPlay, FaPause, FaForward, FaBackward, FaTimes, FaPaperPlane } from "react-icons/fa";
-import { TOUR } from "../voice/script";
-import { toSpeech, splitSentences, pickVoice } from "../voice/speech";
+import { TOUR, INTRO, storyFor } from "../voice/script";
+import { chunkSpeech, pickVoice, fetchAudio, ttsAvailable } from "../voice/speech";
 import { parseCommand } from "../voice/commands";
 import { askPortfolio } from "../chatbot/ask";
+
+const AssistantBot = lazy(() => import("./AssistantBot"));
 
 // Swetha's voice guide: speaks a short tour, answers spoken or typed questions, and scrolls / opens things on the
 // page while it explains. Voice output and input use the browser's own speech services (no API key needed).
@@ -32,6 +34,7 @@ export default function VoiceGuide() {
   const rec = useRef(null);
   const history = useRef([]);
   const lastSaid = useRef("");
+  const audioEl = useRef(null);     // the natural-voice clip that is playing
   useEffect(() => { pathRef.current = pathname; }, [pathname]);
 
   // voices load asynchronously in most browsers
@@ -55,22 +58,54 @@ export default function VoiceGuide() {
 
   const stopSpeech = useCallback(() => {
     token.current += 1;
+    if (audioEl.current) { audioEl.current.pause(); audioEl.current.onended = null; audioEl.current.onerror = null; audioEl.current = null; }
     if (canSpeak) window.speechSynthesis.cancel();
   }, []);
 
   // say a text sentence by sentence; resolves true when finished, false if it was cancelled
-  const speak = useCallback((text, my) => new Promise((resolve) => {
-    const parts = splitSentences(toSpeech(text));
+  const speak = useCallback((text, my, shortFirst = false) => new Promise((resolve) => {
+    const parts = chunkSpeech(text, shortFirst);
+    // request the first lines right away so the next one is ready before the current one ends
+    if (ttsAvailable()) parts.slice(0, 3).forEach((c) => fetchAudio(c.s));
     let i = 0;
     const next = () => {
       if (my !== token.current) return resolve(false);
       if (i >= parts.length) return resolve(true);
-      const sentence = parts[i++];
-      setCaption(sentence); setStatus("speaking");
+      const { s: sentence, gap } = parts[i++];
+      // start fetching the next sentence's audio now so there is no gap between sentences
+      if (ttsAvailable()) { for (let k = 0; k < 3; k++) if (parts[i + k]) fetchAudio(parts[i + k].s); }
+      if (i > 1 && gap) { setTimeout(() => say(sentence), gap); return; }
+      say(sentence);
+    };
+    const browserVoice = (sentence) => {
       if (!canSpeak) { setTimeout(next, Math.min(6000, sentence.length * 55)); return; }
+      speakWithBrowser(sentence);
+    };
+    const say = (sentence) => {
+      if (my !== token.current) return resolve(false);
+      setCaption(sentence.replace(/Ay Pee Eyes/g, "APIs").replace(/Ay Pee Eye/g, "API").replace(/Ay Eyes/g, "AIs").replace(/Ay Eye/g, "AI")); setStatus("speaking");
+      if (ttsAvailable()) {
+        fetchAudio(sentence).then((url) => {
+          if (my !== token.current) return resolve(false);
+          if (!url) return browserVoice(sentence); // relay can't make audio: use the browser voice
+          const a = new Audio(url);
+          audioEl.current = a;
+          let ended = false;
+          const fin = () => { if (!ended) { ended = true; if (audioEl.current === a) audioEl.current = null; next(); } };
+          a.onended = fin;
+          a.onerror = () => { if (!ended) { ended = true; browserVoice(sentence); } };
+          a.play().catch(() => { if (!ended) { ended = true; browserVoice(sentence); } });
+        });
+        return;
+      }
+      browserVoice(sentence);
+    };
+    const speakWithBrowser = (sentence) => {
       const u = new SpeechSynthesisUtterance(sentence);
       if (voice.current) { u.voice = voice.current; u.lang = voice.current.lang; }
-      u.rate = 1; u.pitch = 1.02;
+      // gentle variety so it doesn't drone: questions lift, exclamations speed up, long sentences slow down a touch
+      u.rate = (/!$/.test(sentence) ? 1.04 : sentence.length > 140 ? 0.95 : 0.98);
+      u.pitch = /\?$/.test(sentence) ? 1.1 : /!$/.test(sentence) ? 1.06 : 1.0;
       let done = false;
       const go = () => { if (!done) { done = true; clearTimeout(guard); next(); } };
       // some browsers never fire onend; don't hang the tour
@@ -120,20 +155,26 @@ export default function VoiceGuide() {
     if (nav.anchor) await scrollToId(nav.anchor);
   }, [navigate, scrollToId]);
 
-  const runTour = useCallback(async (from = 0) => {
+  const runTour = useCallback(async (from = 0, steps = TOUR) => {
     stopSpeech();
     const my = token.current;
     tourOn.current = true; setOpen(true); setInvite(false); markSeen(); setHeard("");
-    for (let i = from; i < TOUR.length; i++) {
-      tourIdx.current = i;
-      await goTo(TOUR[i].go, my);
-      if (my !== token.current) return;
-      lastSaid.current = TOUR[i].say;
-      if (!(await speak(TOUR[i].say, my))) return;
-      await sleep(450);
+    if (ttsAvailable()) chunkSpeech(steps[from].say, true).slice(0, 3).forEach((c) => fetchAudio(c.s));
+    for (let i = from; i < steps.length; i++) {
+      if (steps === TOUR) tourIdx.current = i;
+      // talk while the page scrolls or navigates, so the voice starts right away
+      const moving = goTo(steps[i].go, my);
+      lastSaid.current = steps[i].say;
+      // get the next part's opening lines ready while this one plays
+      if (ttsAvailable() && steps[i + 1]) chunkSpeech(steps[i + 1].say).slice(0, 2).forEach((c) => fetchAudio(c.s));
+      const finished = await speak(steps[i].say, my, i === from);
+      await moving;
+      if (!finished) return;
+      await sleep(steps === TOUR ? 450 : 100);
     }
-    tourOn.current = false; setStatus("idle"); setCaption("That's the tour! Ask me anything, or press the microphone.");
+    tourOn.current = false; setStatus("idle"); setCaption(steps === TOUR ? "That's the tour! Ask me anything, or press the microphone." : "Want the full walk-through? Press Tour, or ask me anything.");
   }, [goTo, speak, stopSpeech]);
+  const runIntro = useCallback(() => runTour(0, INTRO), [runTour]);
 
   const ask = useCallback(async (text) => {
     stopSpeech(); tourOn.current = false;
@@ -143,8 +184,9 @@ export default function VoiceGuide() {
     if (my !== token.current) return;
     history.current = [...history.current, { role: "user", content: text }, { role: "assistant", content: a.text }].slice(-8);
     // keep spoken answers short; the full text is in the chat
-    let say = a.text;
-    if (say.length > 650) say = (say.slice(0, 650).match(/^[\s\S]*[.!?]/) || [say.slice(0, 650)])[0];
+    const story = a.nav && a.nav.project ? storyFor(a.nav.project) : null;
+    let say = story || a.text;
+    if (!story && say.length > 650) say = (say.slice(0, 650).match(/^[\s\S]*[.!?]/) || [say.slice(0, 650)])[0];
     lastSaid.current = say;
     await goTo(a.nav, my);
     if (my !== token.current) return;
@@ -190,9 +232,16 @@ export default function VoiceGuide() {
   useEffect(() => {
     const start = () => runTour(0);
     window.addEventListener("guide:start", start);
-    return () => window.removeEventListener("guide:start", start);
-  }, [runTour]);
+    window.addEventListener("guide:intro", runIntro);
+    return () => { window.removeEventListener("guide:start", start); window.removeEventListener("guide:intro", runIntro); };
+  }, [runTour, runIntro]);
   useEffect(() => () => { stopSpeech(); }, [stopSpeech]);
+  // fetch the first spoken line of the intro in advance, so pressing the button starts speaking at once
+  useEffect(() => {
+    if (!ttsAvailable()) return undefined;
+    const t = setTimeout(() => chunkSpeech(INTRO[0].say, true).slice(0, 2).forEach((c) => fetchAudio(c.s)), 2500);
+    return () => clearTimeout(t);
+  }, []);
 
   const submitTyped = (e) => { e.preventDefault(); if (!typed.trim()) return; const t = typed.trim(); setTyped(""); handle(t); };
   const speaking = status === "speaking";
@@ -221,12 +270,13 @@ export default function VoiceGuide() {
             role="dialog" aria-label="Voice tour invitation"
           >
             <div className="flex gap-3 items-start">
-              <div className="guide-orb speaking" />
+              <Suspense fallback={<div className="guide-orb speaking" />}><AssistantBot status="speaking" size={72} /></Suspense>
               <div>
-                <div style={{ fontFamily: "'Special Elite', monospace", fontSize: 17, color: "#f3e6cb" }}>Hi, I'm Swetha's voice guide.</div>
-                <p className="muted text-sm mt-1">Want a quick spoken tour of her projects, research and background?</p>
-                <div className="flex gap-2 mt-3">
-                  <button className="btn btn-primary" style={{ padding: "4px 14px", fontSize: 18 }} onClick={() => runTour(0)}><FaPlay size={10} /> Start tour</button>
+                <div style={{ fontFamily: "'Special Elite', monospace", fontSize: 17, color: "#f3e6cb" }}>Hi, my name is Dusty!</div>
+                <p className="muted text-sm mt-1">Want a two-minute introduction to Swetha, or a tour of the whole site?</p>
+                <div className="flex flex-wrap gap-2 mt-3">
+                  <button className="btn btn-intro" style={{ padding: "4px 14px", fontSize: 18 }} onClick={runIntro}><FaPlay size={10} /> Introduce Swetha</button>
+                  <button className="btn" style={{ padding: "4px 14px", fontSize: 18 }} onClick={() => runTour(0)}>Tour</button>
                   <button className="btn" style={{ padding: "4px 14px", fontSize: 18 }} onClick={() => { setInvite(false); markSeen(); }}>Maybe later</button>
                 </div>
               </div>
@@ -245,9 +295,9 @@ export default function VoiceGuide() {
             role="region" aria-label="Voice guide"
           >
             <div className="flex items-center gap-3 p-3" style={{ borderBottom: "1px solid var(--border)" }}>
-              <div className={`guide-orb ${status === "speaking" ? "speaking" : status === "listening" ? "listening" : status === "thinking" ? "thinking" : ""}`} />
+              <Suspense fallback={<div className="guide-orb" />}><AssistantBot status={status} size={84} /></Suspense>
               <div className="flex-1">
-                <div style={{ fontFamily: "'Special Elite', monospace", fontSize: 17, color: "#f3e6cb" }}>Voice guide</div>
+                <div style={{ fontFamily: "'Special Elite', monospace", fontSize: 17, color: "#f3e6cb" }}>Dusty</div>
                 <div className="muted" style={{ fontFamily: "var(--mono)", fontSize: 16, letterSpacing: ".08em" }}>{status === "idle" ? "READY" : status.toUpperCase()}</div>
               </div>
               <button aria-label="Close voice guide" onClick={() => { setOpen(false); }} className="p-2 muted hover:text-white"><FaTimes /></button>
@@ -255,13 +305,14 @@ export default function VoiceGuide() {
 
             <div className="p-3" aria-live="polite">
               <div className="text-sm leading-relaxed" style={{ color: "#e6d9c2", minHeight: 64 }}>
-                {caption || "Press Start tour, hold a conversation with the mic, or type a question below."}
+                {caption || "Press Intro for a quick pitch, Tour for the whole site, hold a conversation with the mic, or type a question below."}
               </div>
               {heard && <div className="mt-2 text-xs muted" style={{ fontFamily: "var(--mono)", fontSize: 16 }}>You: “{heard}”</div>}
             </div>
 
             <div className="flex items-center gap-2 px-3 pb-2">
-              <button className="btn btn-primary" style={{ padding: "5px 12px", fontSize: 18 }} onClick={() => runTour(0)}><FaPlay size={10} /> Tour</button>
+              <button className="btn btn-intro" style={{ padding: "5px 12px", fontSize: 18 }} onClick={runIntro}><FaPlay size={10} /> Intro</button>
+              <button className="btn" style={{ padding: "5px 12px", fontSize: 18 }} onClick={() => runTour(0)}>Tour</button>
               <button className="btn" style={{ padding: "5px 10px" }} aria-label="Previous" onClick={() => runTour(Math.max(tourIdx.current - 1, 0))}><FaBackward size={11} /></button>
               <button className="btn" style={{ padding: "5px 10px" }} aria-label={status === "paused" ? "Resume" : "Pause"} onClick={() => (status === "paused" ? runTour(tourIdx.current) : handle("pause"))}>{status === "paused" ? <FaPlay size={11} /> : <FaPause size={11} />}</button>
               <button className="btn" style={{ padding: "5px 10px" }} aria-label="Next" onClick={() => runTour(Math.min(tourIdx.current + 1, TOUR.length - 1))}><FaForward size={11} /></button>

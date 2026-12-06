@@ -59,9 +59,9 @@ function Hero() {
             {profile.tagline}
           </motion.p>
           <motion.div className="flex flex-wrap gap-3 mt-8 justify-center md:justify-start" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.25, duration: 0.8, ease }}>
+            <Magnetic><button className="btn btn-intro" onClick={() => window.dispatchEvent(new CustomEvent("guide:intro"))}><span className="intro-dot" aria-hidden="true" /> Introduce Swetha <span className="intro-tag">2 min · voice</span></button></Magnetic>
             <Magnetic><Link to="/projects" className="btn btn-primary">View my work <FaArrowRight size={12} /></Link></Magnetic>
             <Magnetic><a href={`mailto:${profile.email}`} className="btn"><FaEnvelope size={13} /> Get in touch</a></Magnetic>
-            <Magnetic><button className="btn" onClick={() => window.dispatchEvent(new CustomEvent("guide:start"))}><FaMicrophone size={13} /> Voice tour</button></Magnetic>
           </motion.div>
           <motion.div className="flex gap-5 mt-8 text-xl muted justify-center md:justify-start" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }}>
             <a className="hover:text-white transition-colors" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub /></a>

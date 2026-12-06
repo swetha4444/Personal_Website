@@ -59,6 +59,67 @@ async function handleContact(request, env, cors) {
   return json({ ok: true }, 200, cors);
 }
 
+// Natural voice: turns a sentence into real speech audio.
+//  - If ELEVENLABS_API_KEY is set (Worker secret) it uses ElevenLabs (the most human-sounding).
+//  - Otherwise, if the [ai] binding exists, it uses Cloudflare's own free text-to-speech (no extra key).
+const ttsHits = new Map();
+function ttsLimited(ip) {
+  const now = Date.now();
+  const recent = (ttsHits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
+  recent.push(now);
+  ttsHits.set(ip, recent);
+  if (ttsHits.size > 5000) ttsHits.clear();
+  return recent.length > 150; // roughly two full tours per 10 minutes
+}
+// Picks a voice the ElevenLabs account may use through the API (free accounts can't use "library" voices).
+let elevenVoiceId = null;
+async function elevenVoice(env) {
+  if (env.TTS_VOICE_ID) return env.TTS_VOICE_ID;
+  if (elevenVoiceId) return elevenVoiceId;
+  try {
+    const r = await fetch("https://api.elevenlabs.io/v1/voices", { headers: { "xi-api-key": env.ELEVENLABS_API_KEY } });
+    if (!r.ok) return null;
+    const list = (await r.json()).voices || [];
+    // a young male voice, to match Dusty
+    const male = (v) => /^male$/i.test((v.labels && v.labels.gender) || "");
+    const pre = list.filter((v) => v.category === "premade");
+    const pick = pre.find((v) => male(v) && /young/i.test((v.labels && v.labels.age) || "") && /american/i.test((v.labels && v.labels.accent) || ""))
+      || pre.find((v) => male(v) && /young/i.test((v.labels && v.labels.age) || "")) || pre.find(male) || pre[0] || list[0];
+    if (pick) elevenVoiceId = pick.voice_id;
+  } catch { /* fall through to Cloudflare's voice */ }
+  return elevenVoiceId;
+}
+async function handleTts(request, env, cors) {
+  if (ttsLimited(request.headers.get("CF-Connecting-IP") || "unknown")) return json({ error: "Too many requests" }, 429, cors);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, cors); }
+  const text = String(body.text || "").trim().slice(0, 320);
+  if (!text) return json({ error: "Empty text" }, 400, cors);
+  const audio = (data) => new Response(data, { status: 200, headers: { ...cors, "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=86400" } });
+  try {
+    if (env.ELEVENLABS_API_KEY) {
+      const voice = await elevenVoice(env);
+      if (voice) {
+        const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
+          method: "POST",
+          headers: { "xi-api-key": env.ELEVENLABS_API_KEY, "Content-Type": "application/json", Accept: "audio/mpeg" },
+          body: JSON.stringify({ text, model_id: "eleven_flash_v2_5", voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.35 } }),
+        });
+        if (r.ok) return audio(r.body);
+        console.log("elevenlabs error", r.status, (await r.text()).slice(0, 200));
+      }
+    }
+    if (env.AI) {
+      // Cloudflare's own neural voice (Deepgram Aura 2). No extra key needed.
+      const out = await env.AI.run("@cf/deepgram/aura-2-en", { text, speaker: env.AI_SPEAKER || "apollo", encoding: "mp3" });
+      if (out instanceof Response) { if (out.ok) return audio(out.body); }
+      else if (out && typeof out.getReader === "function") return audio(out);
+      else if (out && out.audio) { const bin = atob(out.audio); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return audio(bytes); }
+    }
+  } catch (e) { console.log("tts error", String(e).slice(0, 200)); }
+  return json({ error: "Voice not available" }, 502, cors);
+}
+
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json" } });
 
 export default {
@@ -76,7 +137,9 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: ok ? 204 : 403, headers: cors });
     if (request.method !== "POST") return json({ error: "POST only" }, 405, cors);
     if (!ok) return json({ error: "Origin not allowed" }, 403, cors);
-    if (new URL(request.url).pathname === "/contact") return handleContact(request, env, cors);
+    const path = new URL(request.url).pathname;
+    if (path === "/contact") return handleContact(request, env, cors);
+    if (path === "/tts") return handleTts(request, env, cors);
     if (!env.OPENROUTER_API_KEY) return json({ error: "Relay is not configured" }, 500, cors);
     if (limited(request.headers.get("CF-Connecting-IP") || "unknown")) return json({ error: "Too many requests, try again later" }, 429, cors);
 
