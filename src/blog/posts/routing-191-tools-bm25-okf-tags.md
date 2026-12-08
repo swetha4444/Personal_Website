@@ -1,6 +1,7 @@
 ---
 title: Using OKF for tool lookups: borrowing a file-index idea to pick 12 tools out of 191
 date: 2026-12-07
+topic: AI Engineering
 tags: LLM Agents, Tool Use, Retrieval, Evaluation
 summary: I found OKF, a format from Google built for finding files, and wondered if it could work for finding tools. I adapted its "read the index, filter by tags" idea to look up tools for an agent with a 191-tool catalog, and tested what it added on top of plain BM25.
 ---

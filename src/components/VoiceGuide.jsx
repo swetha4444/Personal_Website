@@ -206,7 +206,7 @@ export default function VoiceGuide() {
       case "tour": runTour(0); break;
       case "repeat": { stopSpeech(); const my = token.current; if (lastSaid.current) { await speak(lastSaid.current, my); if (my === token.current) setStatus("idle"); } break; }
       case "scroll": window.scrollBy({ top: cmd.dir * window.innerHeight * 0.8, behavior: "smooth" }); break;
-      case "go": { stopSpeech(); tourOn.current = false; const my = token.current; await goTo({ route: cmd.route, anchor: cmd.anchor }, my); await speak(`Here is ${cmd.label}.`, my); if (my === token.current) setStatus("idle"); break; }
+      case "go": { stopSpeech(); tourOn.current = false; const my = token.current; await goTo({ route: cmd.route, anchor: cmd.anchor, project: cmd.project }, my); await speak(`Here is ${cmd.label}.`, my); if (my === token.current) setStatus("idle"); break; }
       case "question": ask(cmd.text); break;
       default: break;
     }
@@ -233,8 +233,11 @@ export default function VoiceGuide() {
     const start = () => runTour(0);
     window.addEventListener("guide:start", start);
     window.addEventListener("guide:intro", runIntro);
-    return () => { window.removeEventListener("guide:start", start); window.removeEventListener("guide:intro", runIntro); };
-  }, [runTour, runIntro]);
+    // the text chatbot asks the guide to take the visitor somewhere
+    const go = (e) => { stopSpeech(); goTo(e.detail, token.current); };
+    window.addEventListener("guide:go", go);
+    return () => { window.removeEventListener("guide:start", start); window.removeEventListener("guide:intro", runIntro); window.removeEventListener("guide:go", go); };
+  }, [runTour, runIntro, goTo, stopSpeech]);
   useEffect(() => () => { stopSpeech(); }, [stopSpeech]);
   // fetch the first spoken line of the intro in advance, so pressing the button starts speaking at once
   useEffect(() => {

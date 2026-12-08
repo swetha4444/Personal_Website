@@ -4,6 +4,7 @@ import WalkieIcon from './WalkieIcon';
 import WalkieLauncher from './WalkieLauncher';
 import { answer as localAnswer, GREETING } from '../chatbot/engine';
 import { buildKnowledge, SYSTEM_RULES } from '../chatbot/knowledge';
+import { findDestination } from '../voice/commands';
 import { profile, skills, stats, experience, projects, publications, education, awards } from '../data/content';
 
 // Complete facts for the AI, generated from the site's own data (src/data/content.js) so they never go stale.
@@ -61,6 +62,14 @@ function PortfolioChatbot() {
 
         setMessages(prev => [...prev, userMessage]);
         setInput('');
+
+        // "take me to ...": go there, and say so
+        const dest = findDestination(userMessage.content);
+        if (dest) {
+            window.dispatchEvent(new CustomEvent('guide:go', { detail: dest }));
+            setMessages(prev => [...prev, { role: 'assistant', content: `Taking you to ${dest.label}.`, timestamp: new Date(), apiUsed: 'keyword' }]);
+            return;
+        }
         setIsLoading(true);
 
         try {

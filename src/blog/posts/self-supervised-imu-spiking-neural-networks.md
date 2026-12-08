@@ -1,6 +1,7 @@
 ---
 title: Self-supervised IMU learning with spiking neural networks
 date: 2026-11-30
+topic: Research
 tags: Spiking Neural Networks, Self-Supervised Learning, Wearables, Research
 summary: Pretraining spiking networks on wearable sensor data without labels, and a step toward a foundation model for human activity recognition.
 ---

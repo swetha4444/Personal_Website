@@ -8,8 +8,10 @@ import { usePosts, fmtDate } from "../blog/usePosts";
 export default function Blog() {
   const posts = usePosts();
   const [tag, setTag] = useState("All");
-  const tags = useMemo(() => ["All", ...Array.from(new Set(posts.flatMap((p) => p.meta.tags)))], [posts]);
-  const shown = posts.filter((p) => tag === "All" || p.meta.tags.includes(tag));
+  // the filter uses one broad topic per post, so it stays short even as detailed tags pile up
+  const topicOf = (p) => p.meta.topic || p.meta.tags[0] || "Notes";
+  const tags = useMemo(() => ["All", ...Array.from(new Set(posts.map(topicOf)))], [posts]);
+  const shown = posts.filter((p) => tag === "All" || topicOf(p) === tag);
   const num = (p) => String(posts.length - posts.indexOf(p)).padStart(3, "0");
   const [lead, ...rest] = shown;
 
@@ -33,7 +35,7 @@ export default function Blog() {
                 <h2 className="blog-title-lg">{lead.meta.title}</h2>
                 <p className="dossier-body mt-3" style={{ maxWidth: 560 }}>{lead.meta.summary}</p>
                 <div className="flex flex-wrap items-center gap-2 mt-5">
-                  {lead.meta.tags.map((t) => <span key={t} className="chip">{t}</span>)}
+                  {lead.meta.tags.slice(0, 3).map((t) => <span key={t} className="chip">{t}</span>)}
                   <span className="blog-read">Open file <FaArrowRight size={11} /></span>
                 </div>
               </Link>
@@ -50,7 +52,7 @@ export default function Blog() {
                     <h3 className="dossier-title" style={{ fontSize: 22 }}>{p.meta.title}</h3>
                     <p className="dossier-body mt-3">{p.meta.summary}</p>
                     <div className="flex flex-wrap items-center gap-2 mt-4">
-                      {p.meta.tags.map((t) => <span key={t} className="chip">{t}</span>)}
+                      {p.meta.tags.slice(0, 3).map((t) => <span key={t} className="chip">{t}</span>)}
                       <span className="blog-read">Open file <FaArrowRight size={11} /></span>
                     </div>
                   </Link>

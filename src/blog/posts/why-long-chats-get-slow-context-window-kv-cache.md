@@ -1,6 +1,7 @@
 ---
 title: Why long chats get slow and expensive: context windows and the KV cache
 date: 2026-12-01
+topic: AI Engineering
 tags: LLMs, Context Engineering, Inference, Explainer
 summary: A language model has no memory, so every turn resends the whole conversation. Here's what that costs, what the KV cache does about it, and how I keep context small.
 ---

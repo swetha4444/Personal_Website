@@ -1,6 +1,7 @@
 ---
 title: ARGUS: turning legal complaints into event knowledge graphs
 date: 2026-11-29
+topic: Research
 tags: NLP, Knowledge Graphs, LLMs, Research
 summary: How we turn long employment-discrimination complaints into graphs of events, and why searching the graph beats searching the raw text.
 ---
