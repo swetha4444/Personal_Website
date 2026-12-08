@@ -447,3 +447,39 @@ html.upside .spore { animation-duration: 1.4s; }
 @keyframes introPulse { 0%,100% { box-shadow: 0 0 22px rgba(255,190,90,.45); } 50% { box-shadow: 0 0 40px rgba(255,200,110,.85); } }
 @keyframes introDot { 0% { box-shadow: 0 0 0 0 rgba(194,23,31,.7); } 100% { box-shadow: 0 0 0 10px rgba(194,23,31,0); } }
 @media (prefers-reduced-motion: reduce) { .btn-intro, .btn-intro .intro-dot { animation: none; } }
+
+/* blog charts */
+.chart { margin: 1.8rem 0 2rem; padding: 1.1rem 1.2rem 1rem; background: rgba(12,5,6,.55); border: 1px solid rgba(201,162,74,.3); border-radius: 3px; }
+.chart-title { font-family: var(--mono); font-size: 20px; letter-spacing: .08em; color: #ffc46b; margin-bottom: .9rem; text-transform: uppercase; }
+.chart figcaption { margin-top: .9rem; font-size: 14.5px; line-height: 1.55; color: #a99a88; font-style: italic; }
+.chart-bars { display: grid; gap: .55rem; }
+.chart-row { display: grid; grid-template-columns: 110px 1fr; gap: .2rem .8rem; align-items: center; }
+.chart-label { font-family: var(--mono); font-size: 18px; color: #e9dcc3; }
+.chart-track { position: relative; height: 26px; background: rgba(255,255,255,.05); border-radius: 2px; }
+.chart-fill { height: 100%; border-radius: 2px; }
+.chart-value { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: 18px; color: #1a0d07; font-weight: 700; mix-blend-mode: normal; text-shadow: 0 0 6px rgba(255,255,255,.35); }
+.chart-note { grid-column: 2; font-size: 13.5px; color: #8e7f74; margin-top: -2px; }
+.chart-stack { display: flex; height: 40px; border-radius: 2px; overflow: hidden; }
+.chart-stack > div { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 19px; color: #1a0d07; font-weight: 700; min-width: 0; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: .7rem; font-size: 14.5px; color: #cbbca4; }
+.chart-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; }
+.chart-funnel { display: grid; gap: .45rem; justify-items: start; }
+.chart-step { padding: 7px 12px; border-radius: 2px; color: #fff3e0; font-size: 15px; white-space: nowrap; overflow: hidden; }
+.chart-step b { font-family: var(--mono); font-size: 22px; color: #fff; margin-right: 4px; }
+.chart-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem .3rem; }
+.chart-node { padding: 8px 12px; border-radius: 3px; background: rgba(255,196,107,.09); border: 1px solid rgba(255,196,107,.4); min-width: 120px; }
+.chart-node b { display: block; font-size: 14.5px; color: #ffe2b0; font-weight: 700; }
+.chart-node small { display: block; font-size: 12.5px; color: #b5a590; line-height: 1.35; margin-top: 2px; }
+.chart-node.tone-loop { background: rgba(45,226,230,.07); border-color: rgba(45,226,230,.4); }
+.chart-node.tone-fallback { background: rgba(255,90,77,.08); border-color: rgba(255,90,77,.45); border-style: dashed; }
+.chart-arrow { align-self: center; color: #c9a24a; font-size: 22px; padding: 0 1px; }
+.chart-heat { display: grid; gap: 4px; font-size: 14px; }
+.chart-hh { font-family: var(--mono); font-size: 16px; color: #ffc46b; text-align: center; padding-bottom: 2px; }
+.chart-rl { color: #e0d2b8; align-self: center; line-height: 1.25; } .chart-rl small { color: #8e7f74; }
+.chart-cell { text-align: center; padding: 6px 2px; border-radius: 2px; font-family: var(--mono); font-size: 17px; }
+.chart-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; }
+.chart-tile { border: 1px solid; border-radius: 3px; padding: 10px 12px; background: rgba(255,255,255,.03); }
+.chart-tile b { display: block; font-family: var(--mono); font-size: 30px; line-height: 1.1; }
+.chart-tile span { font-size: 14px; color: #cbbca4; }
+.chart-svg { width: 100%; height: auto; } .chart-svg text { fill: #b9a98f; font-size: 12px; font-family: var(--mono); } .chart-svg .ax { fill: #8e7f74; font-size: 12px; } .chart-svg .pl { fill: #f3e6cb; font-size: 13px; }
+@media (max-width: 560px) { .chart-row { grid-template-columns: 1fr; } .chart-note { grid-column: 1; } .chart { padding: .9rem .8rem; } }

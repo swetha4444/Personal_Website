@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import Chart from "./Chart";
 
 // Small Markdown reader for blog posts: headings, paragraphs, lists, quotes, code blocks, images and inline styles.
 export function parsePost(raw) {
@@ -43,9 +44,13 @@ export function Markdown({ source }) {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
     if (line.startsWith("```")) {
+      const lang = line.slice(3).trim();
       const code = []; i++;
       while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
-      i++; els.push(<pre key={n++}><code>{code.join("\n")}</code></pre>); continue;
+      i++;
+      if (lang === "chart") els.push(<Chart key={n++} spec={code.join("\n")} />);
+      else els.push(<pre key={n++}><code>{code.join("\n")}</code></pre>);
+      continue;
     }
     const h = line.match(/^(#{1,4})\s+(.*)$/);
     if (h) { const Tag = `h${Math.min(h[1].length + 1, 5)}`; els.push(<Tag key={n++}>{inline(h[2], n)}</Tag>); i++; continue; }
