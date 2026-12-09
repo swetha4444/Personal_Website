@@ -5,10 +5,11 @@ import { motion, useMotionValue, useSpring } from "framer-motion";
 const ease = [0.22, 1, 0.36, 1];
 
 // Fade/slide/unblur in when scrolled into view.
-export function Reveal({ children, delay = 0, y = 28, className = "", as = "div" }) {
+export function Reveal({ children, delay = 0, y = 28, className = "", as = "div", id }) {
   const Tag = motion[as];
   return (
     <Tag
+      id={id}
       className={className}
       style={{ transformPerspective: 1100, transformOrigin: "50% 100%" }}
       initial={{ opacity: 0, y, rotateX: 16, scale: 0.97, filter: "blur(8px)" }}
