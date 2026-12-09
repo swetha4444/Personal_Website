@@ -33,6 +33,7 @@ export default function CharacterCard({ photo, alt, name }) {
   const [rolling, setRolling] = useState(false);
   const [note, setNote] = useState("");
   const [model, setModel] = useState(false);
+  const [touched, setTouched] = useState(false);
   const controls = useAnimationControls();
   const busy = useRef(false);
 
@@ -61,20 +62,22 @@ export default function CharacterCard({ photo, alt, name }) {
 
         <div className="absolute inset-0 flex flex-col" style={{ padding: "6% 7% 5%" }}>
           <div className="text-center" style={{ ...mono, color: GOLD, letterSpacing: ".3em", fontSize: "clamp(9px,.8vw + 5px,13px)" }}>★ CHARACTER ★</div>
-          <div className="text-center" style={{ fontFamily: serif, color: "#f6e7d2", fontSize: "clamp(13px,1.2vw + 5px,21px)", lineHeight: 1.05, textTransform: "uppercase", textShadow: "0 0 10px rgba(255,42,61,.5)", marginTop: "1%" }}>{name}</div>
 
           {/* portrait */}
-          <div className="relative" style={{ aspectRatio: "1 / 1", margin: "3% 0 3%", border: `2px solid ${GOLD}`, borderRadius: 6, boxShadow: "0 0 0 3px #1a0e09, 0 0 0 4px rgba(201,162,74,.5), inset 0 0 18px #000" }}>
+          <div className="relative" style={{ aspectRatio: "1 / 0.86", margin: "21% 0 3%", border: `2px solid ${GOLD}`, borderRadius: 6, boxShadow: "0 0 0 3px #1a0e09, 0 0 0 4px rgba(201,162,74,.5), inset 0 0 18px #000" }}>
             <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: 4 }}>
               <img src={photo} alt={alt} className="absolute inset-0 w-full h-full object-cover" style={{ visibility: model ? "hidden" : "visible", objectPosition: "50% 12%", transform: "scale(1.55)", transformOrigin: "52% 24%", filter: "sepia(.4) saturate(1.25) contrast(1.1) brightness(.95)" }} />
-              <div className="absolute inset-0" style={{ opacity: model ? 1 : 0, transition: "opacity .6s", background: "radial-gradient(ellipse at 50% 30%, #4a2a22, #150a08 75%)" }}>
-                <Suspense fallback={null}><PortraitScene url={MODEL} onReady={() => setModel(true)} /></Suspense>
-              </div>
+              <div className="absolute inset-0" style={{ opacity: model ? 1 : 0, transition: "opacity .6s", background: "radial-gradient(ellipse at 50% 30%, #4a2a22, #150a08 75%)" }} />
               <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(180deg, rgba(255,42,61,.12), rgba(90,0,10,.3))", mixBlendMode: "multiply" }} />
               <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.6))" }} />
             </div>
+            {/* the model stands in front of the frame, head rising above it */}
+            <div className="absolute" style={{ left: "-8%", right: "-8%", bottom: 0, height: "145%", opacity: model ? 1 : 0, transition: "opacity .6s" }}>
+              <Suspense fallback={null}><PortraitScene url={MODEL} onReady={() => setModel(true)} onTouch={() => setTouched(true)} /></Suspense>
+            </div>
+              <div className="absolute pointer-events-none text-center" style={{ left: "50%", transform: "translateX(-50%)", padding: "2px 10px", borderRadius: 99, background: "rgba(0,0,0,.55)", border: "1px solid rgba(201,162,74,.5)", whiteSpace: "nowrap", bottom: "5%", zIndex: 2, opacity: model && !touched ? 0.85 : 0, transition: "opacity .5s", fontFamily: "var(--mono)", color: "#f6e7d2", letterSpacing: ".18em", fontSize: "clamp(8px,.7vw + 4px,11px)", textShadow: "0 0 6px #000" }}>← DRAG →</div>
           </div>
-
+          <div className="text-center" style={{ fontFamily: serif, color: "#f6e7d2", fontSize: "clamp(13px,1.2vw + 5px,21px)", lineHeight: 1.05, textTransform: "uppercase", textShadow: "0 0 10px rgba(255,42,61,.5)", marginTop: "1%", marginBottom: "1%" }}>{name}</div>
           <div className="text-center" style={{ ...mono, color: "#e9d9bd", letterSpacing: ".12em", fontSize: "clamp(10px,.9vw + 5px,14px)" }}>AI ENGINEER · LVL 5</div>
 
           {/* ability scores */}
