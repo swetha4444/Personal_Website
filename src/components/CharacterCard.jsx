@@ -1,5 +1,8 @@
-import React, { useRef, useState } from "react";
+import React, { lazy, Suspense, useRef, useState } from "react";
 import { motion, useAnimationControls } from "framer-motion";
+
+const PortraitScene = lazy(() => import("./PortraitScene"));
+const MODEL = process.env.PUBLIC_URL + "/models/swetha.glb";
 
 // Dungeons & Dragons character card with a portrait. Click the d20 to roll it.
 const STATS = [["STR", 9], ["DEX", 14], ["CON", 13], ["INT", 20], ["WIS", 17], ["CHA", 15]];
@@ -29,6 +32,7 @@ export default function CharacterCard({ photo, alt, name }) {
   const [value, setValue] = useState(20);
   const [rolling, setRolling] = useState(false);
   const [note, setNote] = useState("");
+  const [model, setModel] = useState(false);
   const controls = useAnimationControls();
   const busy = useRef(false);
 
@@ -62,9 +66,12 @@ export default function CharacterCard({ photo, alt, name }) {
           {/* portrait */}
           <div className="relative" style={{ aspectRatio: "1 / 1", margin: "3% 0 3%", border: `2px solid ${GOLD}`, borderRadius: 6, boxShadow: "0 0 0 3px #1a0e09, 0 0 0 4px rgba(201,162,74,.5), inset 0 0 18px #000" }}>
             <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: 4 }}>
-              <img src={photo} alt={alt} className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: "50% 12%", transform: "scale(1.55)", transformOrigin: "52% 24%", filter: "sepia(.4) saturate(1.25) contrast(1.1) brightness(.95)" }} />
-              <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,42,61,.12), rgba(90,0,10,.3))", mixBlendMode: "multiply" }} />
-              <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.6))" }} />
+              <img src={photo} alt={alt} className="absolute inset-0 w-full h-full object-cover" style={{ visibility: model ? "hidden" : "visible", objectPosition: "50% 12%", transform: "scale(1.55)", transformOrigin: "52% 24%", filter: "sepia(.4) saturate(1.25) contrast(1.1) brightness(.95)" }} />
+              <div className="absolute inset-0" style={{ opacity: model ? 1 : 0, transition: "opacity .6s", background: "radial-gradient(ellipse at 50% 30%, #4a2a22, #150a08 75%)" }}>
+                <Suspense fallback={null}><PortraitScene url={MODEL} onReady={() => setModel(true)} /></Suspense>
+              </div>
+              <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(180deg, rgba(255,42,61,.12), rgba(90,0,10,.3))", mixBlendMode: "multiply" }} />
+              <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.6))" }} />
             </div>
           </div>
 
